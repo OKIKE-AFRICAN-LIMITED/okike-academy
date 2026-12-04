@@ -16,17 +16,18 @@ let _initialized = false;
 
 function getClient(): Client {
   if (!_client) {
-    const url = process.env.TURSO_DATABASE_URL || "file:./academy.db";
-    const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
+    const rawUrl = process.env.TURSO_DATABASE_URL?.trim() || "file:./academy.db";
+    // Prefer HTTPS transport over long-lived WebSockets so local dev / proxies don't drop connections
+    const url = rawUrl.startsWith("libsql://")
+      ? rawUrl.replace(/^libsql:\/\//, "https://")
+      : rawUrl;
+    const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
     _client = createClient({ url, authToken });
   }
   return _client;
 }
 
-export async function ensureDb(): Promise<Client> {
-  const db = getClient();
-  if (_initialized) return db;
-
+async function initSchema(db: Client): Promise<void> {
   await db.executeMultiple(`
     CREATE TABLE IF NOT EXISTS courses (
       id TEXT PRIMARY KEY,
@@ -84,6 +85,33 @@ export async function ensureDb(): Promise<Client> {
       await db.execute(sql);
     } catch {
       // Column already exists
+    }
+  }
+}
+
+export async function ensureDb(): Promise<Client> {
+  let db = getClient();
+  if (_initialized) return db;
+
+  try {
+    await initSchema(db);
+  } catch (err) {
+    // Retry once on transient network/DNS hiccup before falling back in local dev
+    try {
+      await new Promise((r) => setTimeout(r, 800));
+      await initSchema(db);
+    } catch (retryErr) {
+      if (process.env.NODE_ENV !== "production" && process.env.TURSO_DATABASE_URL) {
+        console.warn(
+          "[db] Turso Cloud unreachable in dev (fetch failed); falling back to local ./academy.db:",
+          retryErr
+        );
+        _client = createClient({ url: "file:./academy.db" });
+        db = _client;
+        await initSchema(db);
+      } else {
+        throw err;
+      }
     }
   }
 
