@@ -1,6 +1,8 @@
 import { requireStaffApi, requireUserApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
-import { getLessonById, setLessonProgress, updateLesson } from "@/lib/db";
+import { deleteLesson, getLessonById, setLessonProgress, updateLesson } from "@/lib/db";
+import { quiz as checkQuiz, str } from "@/lib/validate";
+import type { QuizQuestion } from "@/lib/types";
 
 export async function GET(
   _request: Request,
@@ -49,7 +51,26 @@ export async function PATCH(
     // Everything else changes the lesson for everyone: staff only.
     const staff = await requireStaffApi();
     if (staff instanceof NextResponse) return staff;
+
+    const title = str(body.title, 200);
+    if (title === "") {
+      return NextResponse.json({ error: "The lesson needs a title" }, { status: 400 });
+    }
+    let quiz: QuizQuestion[] | undefined;
+    try {
+      quiz = body.quiz === undefined ? undefined : checkQuiz(body.quiz);
+    } catch (e) {
+      return NextResponse.json({ error: (e as Error).message }, { status: 400 });
+    }
+    const keyTakeaways = Array.isArray(body.keyTakeaways)
+      ? body.keyTakeaways.map((t: unknown) => str(t, 500)).filter(Boolean)
+      : undefined;
+
     const updated = await updateLesson(lessonId, {
+      title,
+      contentMarkdown: str(body.contentMarkdown, 100000),
+      keyTakeaways,
+      quiz,
       videoStatus: body.videoStatus,
       videoModel: body.videoModel,
       videoError: body.videoError,
@@ -68,4 +89,16 @@ export async function PATCH(
       { status: 500 }
     );
   }
+}
+
+/** Removes a lesson and everyone's progress on it (staff). */
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ lessonId: string }> }
+) {
+  const staff = await requireStaffApi();
+  if (staff instanceof NextResponse) return staff;
+  const { lessonId } = await context.params;
+  await deleteLesson(lessonId);
+  return NextResponse.json({ ok: true });
 }

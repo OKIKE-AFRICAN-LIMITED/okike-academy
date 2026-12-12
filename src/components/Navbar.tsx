@@ -91,7 +91,17 @@ function UserMenu({ user }: { user: NavUser }) {
               <ShieldCheck className="w-4 h-4" aria-hidden /> Admin dashboard
             </Link>
           )}
-          <form action="/auth/signout" method="post" className="border-t border-[#f0f0ea] mt-1 pt-1">
+          <form
+            action="/auth/signout"
+            method="post"
+            className="border-t border-[#f0f0ea] mt-1 pt-1"
+            onSubmit={() => {
+              // Forget saved copies of this person's pages (used by the installed app when offline).
+              if ("caches" in window) {
+                caches.keys().then((keys) => keys.filter((k) => k.endsWith("-pages")).forEach((k) => caches.delete(k)));
+              }
+            }}
+          >
             <button type="submit" role="menuitem" className={`${item} w-[calc(100%-0.75rem)] text-left`}>
               <LogOut className="w-4 h-4" aria-hidden /> Sign out
             </button>
@@ -122,6 +132,8 @@ function SearchBox() {
 
 export function Navbar({ user }: { user: NavUser | null }) {
   const pathname = usePathname();
+  // Dashboard pages have a full-height sidebar, so the bar spans the full width to line up with it.
+  const isDashboard = ["/dashboard", "/instructor", "/admin"].some((p) => pathname.startsWith(p));
   const links = [
     { href: "/", label: "Courses", show: true },
     { href: "/dashboard", label: "My learning", show: !!user },
@@ -131,7 +143,11 @@ export function Navbar({ user }: { user: NavUser | null }) {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#e7e7e1]">
-      <div className="max-w-[1200px] mx-auto px-5 lg:px-8 h-16 flex items-center gap-8">
+      <div
+        className={`${
+          isDashboard ? "max-w-none lg:pl-6 lg:pr-8" : "max-w-[1200px] lg:px-8"
+        } mx-auto px-5 h-16 flex items-center gap-8`}
+      >
         <Link
           href="/"
           className="flex items-center gap-2.5 shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e]"

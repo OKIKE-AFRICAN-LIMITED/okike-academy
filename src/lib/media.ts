@@ -10,6 +10,11 @@ export function videoPosterUrl(
   { width = 800, height = 450, second = 3 } = {}
 ): string | null {
   if (!videoUrl) return null;
+  // A course cover picture set in the Studio is used as it is (resized on Cloudinary).
+  if (/\.(jpe?g|png|webp|avif|gif)(\?.*)?$/i.test(videoUrl)) {
+    const img = videoUrl.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i);
+    return img ? `${img[1]}w_${width},h_${height},c_fill,q_auto,f_auto/${img[2]}` : videoUrl;
+  }
   const match = videoUrl.match(
     /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(.+)\.(mp4|webm|mov)(\?.*)?$/i
   );

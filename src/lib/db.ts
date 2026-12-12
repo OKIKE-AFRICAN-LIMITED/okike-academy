@@ -81,6 +81,7 @@ async function initSchema(db: Client): Promise<void> {
     "ALTER TABLE lessons ADD COLUMN sme_review_json TEXT",
     // Drafts stay out of the public catalog until published from the Studio
     "ALTER TABLE courses ADD COLUMN published INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE courses ADD COLUMN cover_image_url TEXT",
   ];
   for (const sql of extraCols) {
     try {
@@ -113,6 +114,30 @@ async function initSchema(db: Client): Promise<void> {
       email TEXT NOT NULL,
       first_seen_at TEXT NOT NULL,
       last_seen_at TEXT NOT NULL
+    )
+  `);
+  for (const sql of [
+    "ALTER TABLE learners ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE learners ADD COLUMN suspended_at TEXT",
+  ]) {
+    try {
+      await db.execute(sql);
+    } catch {
+      // Column already exists
+    }
+  }
+
+  // Notices from admins, shown on the home page and student dashboard.
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS announcements (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link_url TEXT,
+      link_label TEXT,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_by TEXT NOT NULL,
+      created_at TEXT NOT NULL
     )
   `);
 }
@@ -397,9 +422,9 @@ export async function listCourses(
       (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count,
       (SELECT COUNT(*) FROM lesson_progress p WHERE p.course_id = c.id AND p.user_id = ?) AS completed_lessons,
       (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.video_status = 'ready') AS ready_videos,
-      (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
+      COALESCE(c.cover_image_url, (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
          WHERE l.course_id = c.id AND l.video_url IS NOT NULL
-         ORDER BY m.order_index ASC, l.order_index ASC LIMIT 1) AS cover_video_url
+         ORDER BY m.order_index ASC, l.order_index ASC LIMIT 1)) AS cover_video_url
     FROM courses c
     ${where}
     ORDER BY c.published DESC, c.created_at DESC
@@ -525,6 +550,7 @@ export async function getCourseById(
     estimatedHours: Number(cRow.estimated_hours),
     createdAt: String(cRow.created_at),
     published: Number(cRow.published ?? 1) === 1,
+    coverImageUrl: cRow.cover_image_url ? String(cRow.cover_image_url) : null,
     modules,
   };
 }
@@ -550,6 +576,10 @@ export async function getLessonById(lessonId: string): Promise<Lesson | null> {
 export async function updateLesson(
   lessonId: string,
   patch: Partial<{
+    title: string;
+    contentMarkdown: string;
+    keyTakeaways: string[];
+    quiz: QuizQuestion[];
     completed: boolean;
     videoStatus: VideoStatus;
     videoUrl: string | null;
@@ -568,6 +598,22 @@ export async function updateLesson(
   const fields: string[] = [];
   const args: (string | number | null)[] = [];
 
+  if (patch.title !== undefined) {
+    fields.push("title = ?");
+    args.push(patch.title);
+  }
+  if (patch.contentMarkdown !== undefined) {
+    fields.push("content_markdown = ?");
+    args.push(patch.contentMarkdown);
+  }
+  if (patch.keyTakeaways !== undefined) {
+    fields.push("key_takeaways_json = ?");
+    args.push(JSON.stringify(patch.keyTakeaways));
+  }
+  if (patch.quiz !== undefined) {
+    fields.push("quiz_json = ?");
+    args.push(JSON.stringify(patch.quiz));
+  }
   if (patch.completed !== undefined) {
     fields.push("completed = ?");
     args.push(patch.completed ? 1 : 0);
@@ -987,9 +1033,9 @@ export async function getMyLearning(userId: string): Promise<MyCourseProgress[]>
         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count,
         COUNT(p.lesson_id) AS completed_lessons,
         MAX(p.completed_at) AS last_activity,
-        (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
+        COALESCE(c.cover_image_url, (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
            WHERE l.course_id = c.id AND l.video_url IS NOT NULL
-           ORDER BY m.order_index, l.order_index LIMIT 1) AS cover_video_url,
+           ORDER BY m.order_index, l.order_index LIMIT 1)) AS cover_video_url,
         (SELECT l.id || '|' || l.title || '|' || m.title FROM lessons l JOIN modules m ON m.id = l.module_id
            WHERE l.course_id = c.id
              AND NOT EXISTS (SELECT 1 FROM lesson_progress x WHERE x.user_id = ? AND x.lesson_id = l.id)
@@ -1073,6 +1119,7 @@ export interface LearnerRow {
   coursesStarted: number;
   lessonsCompleted: number;
   lastActiveAt: string;
+  suspended: boolean;
 }
 
 /** Everyone who has opened the academy, most recently active first. */
@@ -1080,7 +1127,7 @@ export async function listLearners(limit = 200): Promise<LearnerRow[]> {
   const db = await ensureDb();
   const res = await db.execute({
     sql: `
-      SELECT u.user_id, u.name, u.email, u.last_seen_at,
+      SELECT u.user_id, u.name, u.email, u.last_seen_at, u.suspended,
         (SELECT COUNT(DISTINCT p.course_id) FROM lesson_progress p WHERE p.user_id = u.user_id) AS courses_started,
         (SELECT COUNT(*) FROM lesson_progress p WHERE p.user_id = u.user_id) AS lessons_completed,
         (SELECT MAX(p.completed_at) FROM lesson_progress p WHERE p.user_id = u.user_id) AS last_completed
@@ -1095,6 +1142,7 @@ export async function listLearners(limit = 200): Promise<LearnerRow[]> {
     email: String(r.email),
     coursesStarted: Number(r.courses_started),
     lessonsCompleted: Number(r.lessons_completed),
+    suspended: Number(r.suspended) === 1,
     lastActiveAt: [String(r.last_seen_at), r.last_completed ? String(r.last_completed) : ""]
       .sort()
       .pop() as string,
@@ -1135,4 +1183,317 @@ export async function getSiteTotals(): Promise<SiteTotals> {
     activeLearners7d: Number(r.active7),
     lessonsCompleted: Number(r.completed),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Course management (Studio)
+// ---------------------------------------------------------------------------
+
+const newId = (prefix: string) => `${prefix}-${crypto.randomBytes(5).toString("hex")}`;
+
+export interface CourseDetailsPatch {
+  title?: string;
+  description?: string;
+  topic?: string;
+  level?: string;
+  estimatedHours?: number;
+  coverImageUrl?: string | null;
+}
+
+export async function updateCourseDetails(courseId: string, patch: CourseDetailsPatch): Promise<boolean> {
+  const db = await ensureDb();
+  const map: [keyof CourseDetailsPatch, string][] = [
+    ["title", "title"],
+    ["description", "description"],
+    ["topic", "topic"],
+    ["level", "level"],
+    ["estimatedHours", "estimated_hours"],
+    ["coverImageUrl", "cover_image_url"],
+  ];
+  const fields: string[] = [];
+  const args: (string | number | null)[] = [];
+  for (const [key, col] of map) {
+    if (patch[key] !== undefined) {
+      fields.push(`${col} = ?`);
+      args.push(patch[key] as string | number | null);
+    }
+  }
+  if (fields.length === 0) return true;
+  args.push(courseId);
+  const res = await db.execute({ sql: `UPDATE courses SET ${fields.join(", ")} WHERE id = ?`, args });
+  return res.rowsAffected > 0;
+}
+
+/** Adds a class (module) at the end of a course. */
+export async function addModule(courseId: string, title: string, summary = ""): Promise<string | null> {
+  const db = await ensureDb();
+  const c = await db.execute({ sql: "SELECT id FROM courses WHERE id = ?", args: [courseId] });
+  if (c.rows.length === 0) return null;
+  const max = await db.execute({
+    sql: "SELECT COALESCE(MAX(order_index), 0) AS n FROM modules WHERE course_id = ?",
+    args: [courseId],
+  });
+  const id = newId(`${courseId}-class`);
+  await db.execute({
+    sql: "INSERT INTO modules (id, course_id, title, summary, order_index) VALUES (?, ?, ?, ?, ?)",
+    args: [id, courseId, title, summary, Number(max.rows[0].n) + 1],
+  });
+  return id;
+}
+
+export async function updateModule(moduleId: string, patch: { title?: string; summary?: string }): Promise<boolean> {
+  const db = await ensureDb();
+  const fields: string[] = [];
+  const args: string[] = [];
+  if (patch.title !== undefined) {
+    fields.push("title = ?");
+    args.push(patch.title);
+  }
+  if (patch.summary !== undefined) {
+    fields.push("summary = ?");
+    args.push(patch.summary);
+  }
+  if (fields.length === 0) return true;
+  args.push(moduleId);
+  const res = await db.execute({ sql: `UPDATE modules SET ${fields.join(", ")} WHERE id = ?`, args });
+  return res.rowsAffected > 0;
+}
+
+/** Removes a class with its lessons and everyone's progress on them. */
+export async function deleteModule(moduleId: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "DELETE FROM lesson_progress WHERE lesson_id IN (SELECT id FROM lessons WHERE module_id = ?)",
+    args: [moduleId],
+  });
+  await db.execute({ sql: "DELETE FROM lessons WHERE module_id = ?", args: [moduleId] });
+  await db.execute({ sql: "DELETE FROM modules WHERE id = ?", args: [moduleId] });
+}
+
+/** Adds an empty lesson at the end of a class. */
+export async function addLesson(moduleId: string, title: string): Promise<string | null> {
+  const db = await ensureDb();
+  const m = await db.execute({ sql: "SELECT course_id FROM modules WHERE id = ?", args: [moduleId] });
+  if (m.rows.length === 0) return null;
+  const max = await db.execute({
+    sql: "SELECT COALESCE(MAX(order_index), 0) AS n FROM lessons WHERE module_id = ?",
+    args: [moduleId],
+  });
+  const id = newId(`${moduleId}-lesson`);
+  await db.execute({
+    sql: `INSERT INTO lessons (id, module_id, course_id, title, order_index, content_markdown,
+            key_takeaways_json, quiz_json, video_storyboard_json, video_status, video_model)
+          VALUES (?, ?, ?, ?, ?, '', '[]', '[]', '[]', 'pending', 'manual')`,
+    args: [id, moduleId, String(m.rows[0].course_id), title, Number(max.rows[0].n) + 1],
+  });
+  return id;
+}
+
+export async function deleteLesson(lessonId: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM lesson_progress WHERE lesson_id = ?", args: [lessonId] });
+  await db.execute({ sql: "DELETE FROM lessons WHERE id = ?", args: [lessonId] });
+}
+
+/** Saves a new order. Ids that don't belong to the parent are ignored. */
+export async function reorderModules(courseId: string, moduleIds: string[]): Promise<void> {
+  const db = await ensureDb();
+  await db.batch(
+    moduleIds.map((id, i) => ({
+      sql: "UPDATE modules SET order_index = ? WHERE id = ? AND course_id = ?",
+      args: [i + 1, id, courseId],
+    })),
+    "write"
+  );
+}
+
+export async function reorderLessons(moduleId: string, lessonIds: string[]): Promise<void> {
+  const db = await ensureDb();
+  await db.batch(
+    lessonIds.map((id, i) => ({
+      sql: "UPDATE lessons SET order_index = ? WHERE id = ? AND module_id = ?",
+      args: [i + 1, id, moduleId],
+    })),
+    "write"
+  );
+}
+
+export async function getModuleCourseId(moduleId: string): Promise<string | null> {
+  const db = await ensureDb();
+  const r = await db.execute({ sql: "SELECT course_id FROM modules WHERE id = ?", args: [moduleId] });
+  return r.rows.length ? String(r.rows[0].course_id) : null;
+}
+
+// ---------------------------------------------------------------------------
+// Students (admin)
+// ---------------------------------------------------------------------------
+
+export interface LearnerProfile {
+  userId: string;
+  name: string;
+  email: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  suspended: boolean;
+  suspendedAt: string | null;
+}
+
+export async function getLearner(userId: string): Promise<LearnerProfile | null> {
+  const db = await ensureDb();
+  const r = await db.execute({ sql: "SELECT * FROM learners WHERE user_id = ?", args: [userId] });
+  if (r.rows.length === 0) return null;
+  const row = r.rows[0];
+  return {
+    userId: String(row.user_id),
+    name: String(row.name),
+    email: String(row.email),
+    firstSeenAt: String(row.first_seen_at),
+    lastSeenAt: String(row.last_seen_at),
+    suspended: Number(row.suspended) === 1,
+    suspendedAt: row.suspended_at ? String(row.suspended_at) : null,
+  };
+}
+
+/** True when an admin has blocked this person from the academy. */
+export async function isLearnerSuspended(userId: string): Promise<boolean> {
+  const db = await ensureDb();
+  const r = await db.execute({ sql: "SELECT suspended FROM learners WHERE user_id = ?", args: [userId] });
+  return r.rows.length > 0 && Number(r.rows[0].suspended) === 1;
+}
+
+export async function setLearnerSuspended(userId: string, suspended: boolean): Promise<boolean> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "UPDATE learners SET suspended = ?, suspended_at = ? WHERE user_id = ?",
+    args: [suspended ? 1 : 0, suspended ? new Date().toISOString() : null, userId],
+  });
+  return res.rowsAffected > 0;
+}
+
+/** Clears a student's completed lessons, for one course or all of them. */
+export async function resetLearnerProgress(userId: string, courseId?: string): Promise<number> {
+  const db = await ensureDb();
+  const res = courseId
+    ? await db.execute({
+        sql: "DELETE FROM lesson_progress WHERE user_id = ? AND course_id = ?",
+        args: [userId, courseId],
+      })
+    : await db.execute({ sql: "DELETE FROM lesson_progress WHERE user_id = ?", args: [userId] });
+  return res.rowsAffected;
+}
+
+export interface LearnerCourseProgress {
+  courseId: string;
+  title: string;
+  published: boolean;
+  lessonCount: number;
+  completedLessons: number;
+  lastActivityAt: string | null;
+  classes: { id: string; title: string; lessonCount: number; completedLessons: number }[];
+}
+
+/** Every course a student has started, broken down by class. */
+export async function getLearnerProgress(userId: string): Promise<LearnerCourseProgress[]> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `
+      SELECT c.id AS course_id, c.title AS course_title, c.published,
+        m.id AS module_id, m.title AS module_title, m.order_index,
+        (SELECT COUNT(*) FROM lessons l WHERE l.module_id = m.id) AS lesson_count,
+        (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
+           WHERE p.user_id = ? AND l.module_id = m.id) AS done,
+        (SELECT MAX(p.completed_at) FROM lesson_progress p WHERE p.user_id = ? AND p.course_id = c.id) AS last_activity
+      FROM courses c
+      JOIN modules m ON m.course_id = c.id
+      WHERE c.id IN (SELECT DISTINCT course_id FROM lesson_progress WHERE user_id = ?)
+      ORDER BY last_activity DESC, m.order_index ASC`,
+    args: [userId, userId, userId],
+  });
+  const byCourse = new Map<string, LearnerCourseProgress>();
+  for (const r of res.rows) {
+    const id = String(r.course_id);
+    let c = byCourse.get(id);
+    if (!c) {
+      c = {
+        courseId: id,
+        title: String(r.course_title),
+        published: Number(r.published) === 1,
+        lessonCount: 0,
+        completedLessons: 0,
+        lastActivityAt: r.last_activity ? String(r.last_activity) : null,
+        classes: [],
+      };
+      byCourse.set(id, c);
+    }
+    const lessonCount = Number(r.lesson_count);
+    const done = Number(r.done);
+    c.lessonCount += lessonCount;
+    c.completedLessons += done;
+    c.classes.push({ id: String(r.module_id), title: String(r.module_title), lessonCount, completedLessons: done });
+  }
+  return [...byCourse.values()];
+}
+
+// ---------------------------------------------------------------------------
+// Announcements
+// ---------------------------------------------------------------------------
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  linkUrl: string | null;
+  linkLabel: string | null;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+function mapAnnouncement(r: Record<string, unknown>): Announcement {
+  return {
+    id: String(r.id),
+    title: String(r.title),
+    body: String(r.body),
+    linkUrl: r.link_url ? String(r.link_url) : null,
+    linkLabel: r.link_label ? String(r.link_label) : null,
+    active: Number(r.active) === 1,
+    createdBy: String(r.created_by),
+    createdAt: String(r.created_at),
+  };
+}
+
+export async function listAnnouncements(onlyActive = false): Promise<Announcement[]> {
+  const db = await ensureDb();
+  const r = await db.execute(
+    `SELECT * FROM announcements ${onlyActive ? "WHERE active = 1" : ""} ORDER BY created_at DESC LIMIT 50`
+  );
+  return r.rows.map((row) => mapAnnouncement(row as Record<string, unknown>));
+}
+
+export async function createAnnouncement(a: {
+  title: string;
+  body: string;
+  linkUrl?: string | null;
+  linkLabel?: string | null;
+  createdBy: string;
+}): Promise<string> {
+  const db = await ensureDb();
+  const id = newId("notice");
+  await db.execute({
+    sql: `INSERT INTO announcements (id, title, body, link_url, link_label, active, created_by, created_at)
+          VALUES (?, ?, ?, ?, ?, 1, ?, ?)`,
+    args: [id, a.title, a.body, a.linkUrl || null, a.linkLabel || null, a.createdBy, new Date().toISOString()],
+  });
+  return id;
+}
+
+export async function setAnnouncementActive(id: string, active: boolean): Promise<boolean> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "UPDATE announcements SET active = ? WHERE id = ?", args: [active ? 1 : 0, id] });
+  return res.rowsAffected > 0;
+}
+
+export async function deleteAnnouncement(id: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM announcements WHERE id = ?", args: [id] });
 }

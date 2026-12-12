@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCourseById, getMyLearning, listCourses } from "@/lib/db";
+import { getCourseById, getMyLearning, listAnnouncements, listCourses } from "@/lib/db";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { getCurrentUser } from "@/lib/auth";
 import { formatCourseLength, videoPosterUrl } from "@/lib/media";
 import { CourseCard, EmptyState, Overline, ProgressBar, btn } from "@/components/ui";
@@ -28,9 +29,10 @@ export default async function HomePage({
   const query = await searchParams;
   const q = typeof query.q === "string" ? query.q.trim() : "";
   const user = await getCurrentUser();
-  const [allCourses, myLearning] = await Promise.all([
+  const [allCourses, myLearning, notices] = await Promise.all([
     listCourses({ userId: user?.id }),
     user ? getMyLearning(user.id) : Promise.resolve([]),
+    listAnnouncements(true),
   ]);
 
   const needle = q.toLowerCase();
@@ -52,6 +54,11 @@ export default async function HomePage({
     <main className="flex-1 bg-white text-[#0e0e0e]">
       {/* Hero */}
       <section className="border-b border-[#e7e7e1] bg-[#fafaf7]">
+        {notices.length > 0 && (
+          <div className={`${wrap} pt-6 -mb-6 lg:-mb-10`}>
+            <AnnouncementBar items={notices} />
+          </div>
+        )}
         <div className={`${wrap} py-14 lg:py-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 items-center`}>
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e7e1] bg-white pl-1.5 pr-3 py-1 text-xs font-medium text-[#595954]">

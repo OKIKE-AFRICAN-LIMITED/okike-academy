@@ -81,3 +81,21 @@ export async function POST(
     );
   }
 }
+
+/** Takes the video off a lesson (the file stays in storage). */
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ lessonId: string }> }
+) {
+  const auth = await requireStaffApi();
+  if (auth instanceof NextResponse) return auth;
+  const { lessonId } = await context.params;
+  const updated = await updateLesson(lessonId, {
+    videoUrl: null,
+    subtitleUrl: null,
+    videoStatus: "pending",
+    videoError: null,
+  });
+  if (!updated) return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+  return NextResponse.json({ lesson: updated });
+}

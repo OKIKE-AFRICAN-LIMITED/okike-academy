@@ -69,6 +69,6 @@ export const config = {
   matcher: [
     // Everything except API routes (they check auth themselves), Next.js
     // internals and static files.
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp|gif|ico|mp4)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|offline\\.html|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|gif|ico|mp4)$).*)",
   ],
 };

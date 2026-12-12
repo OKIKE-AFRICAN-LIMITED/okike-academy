@@ -128,6 +128,8 @@ export interface Course {
   estimatedHours: number;
   createdAt: string;
   published: boolean;
+  /** Optional cover picture; otherwise a frame from the first video is used. */
+  coverImageUrl: string | null;
   modules: CourseModule[];
 }
 

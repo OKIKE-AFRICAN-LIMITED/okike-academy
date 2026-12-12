@@ -47,10 +47,10 @@ export function CourseTable({ courses }: { courses: CourseTeachingStats[] }) {
                 <td className="px-5 py-4">
                   <div className="flex items-center justify-end gap-2">
                     <Link
-                      href={`/courses/${c.courseId}?studio=1`}
+                      href={`/admin/courses/${c.courseId}`}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#e7e7e1] hover:border-[#0e0e0e] text-xs font-semibold"
                     >
-                      <Settings2 className="w-3.5 h-3.5" aria-hidden /> Edit
+                      <Settings2 className="w-3.5 h-3.5" aria-hidden /> Manage
                     </Link>
                     <Link
                       href={`/courses/${c.courseId}`}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0e0e" />
+    <title>You're offline · Okike Academy</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fafaf7; color: #0e0e0e; padding: 24px; box-sizing: border-box; }
+      .card { max-width: 380px; width: 100%; background: #fff; border: 1px solid #e7e7e1; border-radius: 12px; padding: 32px; text-align: center; }
+      img { width: 56px; height: 56px; border-radius: 12px; }
+      h1 { font-size: 20px; margin: 18px 0 8px; letter-spacing: -0.02em; }
+      p { color: #595954; font-size: 14px; line-height: 1.6; margin: 0; }
+      button { margin-top: 22px; height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #e3ee32;
+        color: #0e0e0e; font-weight: 600; font-size: 14px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/icons/icon-192.png" alt="Okike Academy" />
+      <h1>You're offline</h1>
+      <p>Okike Academy needs an internet connection to play lessons and save your progress. Reconnect and try again.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+    <script>window.addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

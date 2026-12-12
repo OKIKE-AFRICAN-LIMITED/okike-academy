@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUserPage } from "@/lib/auth";
-import { getMyLearning, listCourses, touchLearner } from "@/lib/db";
+import { getMyLearning, listAnnouncements, listCourses, touchLearner } from "@/lib/db";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { videoPosterUrl } from "@/lib/media";
 import { DashboardShell, DashHeader } from "@/components/dashboard/DashboardShell";
 import { CourseCard, EmptyState, ProgressBar, SectionTitle, StatCard, btn, greeting, timeAgo } from "@/components/ui";
@@ -12,9 +13,10 @@ export const metadata = { title: "My learning · Okike Academy" };
 export default async function StudentDashboard() {
   const user = await requireUserPage("/dashboard");
   await touchLearner(user);
-  const [mine, catalog] = await Promise.all([
+  const [mine, catalog, notices] = await Promise.all([
     getMyLearning(user.id),
     listCourses({ userId: user.id }),
+    listAnnouncements(true),
   ]);
 
   const inProgress = mine.filter((c) => c.completedLessons < c.lessonCount);
@@ -28,6 +30,7 @@ export default async function StudentDashboard() {
 
   return (
     <DashboardShell user={user} active="learning">
+      {notices.length > 0 && <AnnouncementBar items={notices} />}
       <DashHeader
         title={`${greeting()}, ${user.name.split(" ")[0]}`}
         subtitle={resume ? "Ready to pick up where you left off?" : "Let's find something to learn today."}
