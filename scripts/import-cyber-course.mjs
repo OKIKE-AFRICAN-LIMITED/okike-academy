@@ -171,3 +171,7 @@ for (const cls of course.classes) {
 }
 
 console.log(`Course written: ${course.classes.length} classes, ${lessonCount} lessons -> /courses/${COURSE_ID}`);
+
+// Lesson notes, takeaways and quizzes live in data/cyber_learning.json.
+await import("./apply-cyber-learning.mjs");
+

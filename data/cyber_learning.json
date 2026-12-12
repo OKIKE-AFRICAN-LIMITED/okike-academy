@@ -1,0 +1,455 @@
+{
+  "about": "Lesson notes, key takeaways, glossaries, practice tasks and class quizzes for the Cybersecurity Fundamentals course. Written from the video scripts so they match what the hosts say. Applied by scripts/apply-cyber-learning.mjs.",
+  "classes": [
+    {
+      "class": 1,
+      "summary": "What cybersecurity is, why it matters, how it differs from information security, the offensive and defensive sides of the field, and the careers it leads to.",
+      "glossary": [
+        ["Cybersecurity", "Protecting computers, networks, programs and data from digital attacks."],
+        ["Information security", "Protecting all information, digital or physical (such as paper files)."],
+        ["Red team", "Offensive security: thinks like an attacker, with permission, to find weaknesses first."],
+        ["Blue team", "Defensive security: monitors systems, detects attacks and protects the organisation."],
+        ["SOC analyst", "Works in a Security Operations Centre, watching alerts and investigating suspicious activity."],
+        ["Penetration tester", "Is hired to legally test systems and find weaknesses before criminals do."]
+      ],
+      "practice": "Pick one app you use every day (your bank app, WhatsApp or email). Write down three things an attacker could steal or damage if it were hacked, and one thing the company probably does to protect it.",
+      "quiz": [
+        {
+          "question": "A company hires someone to legally break into its systems to find weaknesses. Which side of security is that?",
+          "options": ["Defensive security", "Offensive security", "Information security", "Physical security"],
+          "correctIndex": 1,
+          "explanation": "Testing systems like an attacker, with permission, is offensive security. This is the job of a penetration tester (the red team)."
+        },
+        {
+          "question": "Which statement best describes how cybersecurity relates to information security?",
+          "options": ["They are exactly the same thing", "Information security only covers computers", "Cybersecurity is the part of information security that protects digital systems", "Cybersecurity covers paper records too"],
+          "correctIndex": 2,
+          "explanation": "Information security protects all information, including paper. Cybersecurity focuses on digital systems, networks and data, so it is part of the bigger picture."
+        },
+        {
+          "question": "Who watches security alerts and investigates suspicious activity?",
+          "options": ["A SOC analyst", "A penetration tester", "A web designer", "A security researcher"],
+          "correctIndex": 0,
+          "explanation": "SOC analysts monitor alerts in a Security Operations Centre and investigate anything suspicious."
+        },
+        {
+          "question": "What does the blue team do?",
+          "options": ["Attacks systems for money", "Monitors systems, detects attacks and protects the organisation", "Writes malware", "Sells security products"],
+          "correctIndex": 1,
+          "explanation": "The blue team is the defensive side. The red team finds the holes, and the blue team detects attacks and fixes weaknesses."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Cybersecurity is the practice of protecting computers, networks, programs and data from digital attacks. Think of it as a security guard for the digital world, one that never sleeps.", "takeaways": ["Cybersecurity protects computers, networks, programs and data.", "It works around the clock, because attacks can happen at any time."] },
+        "2": { "summary": "Almost everything now runs on technology: money, health records and conversations. One attack can steal millions, shut down a hospital or leak a whole country's personal data.", "takeaways": ["Our money, health and communication all depend on technology.", "A single attack can cause huge financial and human damage.", "This is why organisations need cybersecurity professionals."] },
+        "3": { "summary": "Information security protects all information, whether digital or on paper. Cybersecurity focuses on digital systems, networks and data, so it is one part of information security.", "takeaways": ["Information security covers digital and physical information.", "Cybersecurity covers digital systems and networks.", "Cybersecurity sits inside the bigger field of information security."] },
+        "4": { "summary": "Offensive security (the red team) thinks like an attacker, with permission, to find weaknesses. Defensive security (the blue team) monitors, detects and protects. Both work together.", "takeaways": ["Red team = offensive: finds weaknesses first, legally.", "Blue team = defensive: monitors, detects and responds.", "Attackers find the holes; defenders fix them."] },
+        "5": { "summary": "You don't need to choose a specialism on day one. Common paths include security operations, penetration testing, cloud security, digital forensics and security engineering.", "takeaways": ["There are many cybersecurity career paths.", "This course gives you the foundation for all of them.", "You can specialise later, once you know what you enjoy."] },
+        "6": { "summary": "A SOC analyst investigates alerts, a penetration tester legally finds weaknesses, and a security engineer designs and builds defences. Many people start as junior analysts.", "takeaways": ["SOC analyst: watches alerts and investigates.", "Penetration tester: legally tests systems for weaknesses.", "Security engineer: designs and builds the defences."] },
+        "7": { "summary": "Recap of Class 1: what cybersecurity is, why it matters, and the careers it opens up.", "takeaways": ["Testing systems with permission is offensive security.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 2,
+      "summary": "The CIA Triad (confidentiality, integrity and availability) and four related ideas: authentication, authorization, accountability and non-repudiation.",
+      "glossary": [
+        ["CIA Triad", "The three core goals of security: confidentiality, integrity and availability."],
+        ["Confidentiality", "Only authorised people can see the information."],
+        ["Integrity", "Information stays accurate and isn't changed without permission."],
+        ["Availability", "Systems and data are there when people need them."],
+        ["Authentication", "Proving who you are, for example with a password, fingerprint or code."],
+        ["Authorization", "Deciding what you're allowed to do once you're in."],
+        ["Accountability", "Every action can be traced back to the person who did it."],
+        ["Non-repudiation", "Someone can't deny they did something, for example because of a digital signature."],
+        ["Hashing", "A way to fingerprint data so that even the smallest change can be detected."]
+      ],
+      "practice": "Think about your mobile banking app. For each part of the CIA Triad, write one thing that would go wrong if it failed. For example: if availability failed, you couldn't send money on payday.",
+      "quiz": [
+        {
+          "question": "A hacker floods a website with fake traffic until it crashes. Which part of the CIA Triad was attacked?",
+          "options": ["Confidentiality", "Integrity", "Availability", "Authorization"],
+          "correctIndex": 2,
+          "explanation": "The website stopped being available to real users, so availability was attacked."
+        },
+        {
+          "question": "An attacker secretly changes a transfer from ₦10,000 to ₦100,000. Which principle was broken?",
+          "options": ["Integrity", "Availability", "Confidentiality", "Accountability"],
+          "correctIndex": 0,
+          "explanation": "The data was changed without permission, so its integrity was broken. Hashing can help detect changes like this."
+        },
+        {
+          "question": "At a hotel, your key card only opens your own room. What is this an example of?",
+          "options": ["Authentication", "Authorization", "Non-repudiation", "Encryption"],
+          "correctIndex": 1,
+          "explanation": "Authorization decides what you're allowed to do. Showing your ID at reception was authentication."
+        },
+        {
+          "question": "Why does sharing one password between staff hurt security?",
+          "options": ["It makes the website slower", "It destroys accountability, because you can't tell who did what", "It breaks availability", "It has no effect"],
+          "correctIndex": 1,
+          "explanation": "When people share an account, the logs can't show which person took an action, so accountability is lost."
+        },
+        {
+          "question": "Which tool gives non-repudiation, so a sender can't later say 'that wasn't me'?",
+          "options": ["A firewall", "A backup", "A digital signature", "A strong Wi-Fi password"],
+          "correctIndex": 2,
+          "explanation": "A digital signature proves who sent a message or payment and that it wasn't changed."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Every security decision comes back to three goals, the CIA Triad: confidentiality, integrity and availability. (Nothing to do with the spy agency.)", "takeaways": ["CIA stands for confidentiality, integrity and availability.", "Every security decision supports at least one of these goals."] },
+        "2": { "summary": "Confidentiality means only authorised people can see information. Your medical records should be seen by your doctor, not by a stranger.", "takeaways": ["Confidentiality keeps information private.", "It's protected with passwords, access controls and encryption."] },
+        "3": { "summary": "Integrity means information stays accurate and isn't changed without permission, such as an attacker secretly changing the amount of a transfer.", "takeaways": ["Integrity keeps data accurate and unchanged.", "Hashing can detect even the smallest change to data."] },
+        "4": { "summary": "Availability means systems and data are there when people need them. If a bank's app goes down on payday, that's an availability problem.", "takeaways": ["Availability keeps systems running when needed.", "It's protected with backups, extra servers and protection against flooding attacks."] },
+        "5": { "summary": "Authentication proves who you are (password, fingerprint, code). Authorization decides what you can do once you're in, like a hotel key card that only opens your room.", "takeaways": ["Authentication = who you are.", "Authorization = what you're allowed to do.", "Authentication always comes before authorization."] },
+        "6": { "summary": "Accountability means every action can be traced to the person who did it. Logs should show which account deleted a file, and when.", "takeaways": ["Accountability relies on logs and individual accounts.", "Sharing passwords destroys accountability."] },
+        "7": { "summary": "Non-repudiation means someone can't deny an action. A digital signature proves an email or payment came from you and wasn't changed.", "takeaways": ["Non-repudiation stops people denying what they did.", "Digital signatures provide it."] },
+        "8": { "summary": "Recap of Class 2: the CIA Triad plus authentication, authorization, accountability and non-repudiation.", "takeaways": ["A flooding attack that crashes a website targets availability.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 3,
+      "summary": "The vocabulary security teams use to talk about risk: assets, threats, vulnerabilities, risk, threat actors, the attack surface and security controls.",
+      "glossary": [
+        ["Asset", "Anything valuable to an organisation: hardware, software, data, people and reputation."],
+        ["Threat", "Anything that could harm an asset, such as a hacker, malware or a flood."],
+        ["Vulnerability", "A weakness a threat can exploit, such as a weak password or outdated software."],
+        ["Risk", "The chance that a threat exploits a vulnerability and causes harm, judged by likelihood and impact."],
+        ["Threat actor", "A person or group behind an attack."],
+        ["Attack surface", "Every possible point where an attacker could try to get in."],
+        ["Security control", "A safeguard that reduces risk: physical, technical or administrative."]
+      ],
+      "practice": "Picture a small online shop with a website, a customer database, and staff who share one admin password. List one asset, one threat and one vulnerability, then suggest one security control that would reduce the risk.",
+      "quiz": [
+        {
+          "question": "A company's admin password is 123456. Which part of this is the vulnerability?",
+          "options": ["The customer data", "The weak password", "The hacker", "The server"],
+          "correctIndex": 1,
+          "explanation": "The weak password is the weakness. The customer data is the asset, and a hacker is the threat."
+        },
+        {
+          "question": "Which two things do we use to judge risk?",
+          "options": ["Cost and speed", "Likelihood and impact", "Size and colour", "Hardware and software"],
+          "correctIndex": 1,
+          "explanation": "Risk depends on how likely something is to happen and how bad the damage would be."
+        },
+        {
+          "question": "Staff training and security policies are which type of control?",
+          "options": ["Physical", "Technical", "Administrative", "Natural"],
+          "correctIndex": 2,
+          "explanation": "Policies and training are administrative controls. Locks are physical; firewalls are technical."
+        },
+        {
+          "question": "What's the best way to shrink an organisation's attack surface?",
+          "options": ["Add more websites", "Remove systems and accounts that aren't needed", "Share passwords", "Turn off updates"],
+          "correctIndex": 1,
+          "explanation": "Every website, device and account is a possible way in. Removing what isn't needed leaves fewer ways in."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "An asset is anything valuable to an organisation: hardware, software, data, people and even reputation.", "takeaways": ["Assets include data, devices, people and reputation.", "You can't protect what you don't know you have."] },
+        "2": { "summary": "A threat is anything that could harm an asset: hackers, malicious software, or natural events like floods and fires.", "takeaways": ["Threats can be people, software or nature.", "A threat needs a way in before it can cause damage."] },
+        "3": { "summary": "A vulnerability is a weakness a threat can exploit, such as a weak password, outdated software or a badly configured system.", "takeaways": ["Vulnerabilities are the weaknesses attackers look for.", "Defenders need to find and fix them first."] },
+        "4": { "summary": "Risk is the chance a threat exploits a vulnerability and causes harm. It's judged by how likely it is and how bad the damage would be.", "takeaways": ["Risk = likelihood × impact.", "The same weakness can be high or low risk depending on what it protects."] },
+        "5": { "summary": "Threat actors are the people behind attacks: cybercriminals, hacktivists, insiders, nation-state groups and script kiddies.", "takeaways": ["Different threat actors have different motives.", "Class 4 looks at each type in detail."] },
+        "6": { "summary": "The attack surface is every point where an attacker could try to get in: websites, email, laptops, phones, Wi-Fi and cloud accounts.", "takeaways": ["A bigger attack surface means more ways in.", "Good security removes what isn't needed."] },
+        "7": { "summary": "Security controls are safeguards that reduce risk. They can be physical, technical or administrative, and they prevent, detect or help recover from attacks.", "takeaways": ["Physical: locks and cameras. Technical: firewalls and antivirus. Administrative: policies and training.", "The best defence combines all three."] },
+        "8": { "summary": "Practical recap of Class 3: spot the asset, threat and vulnerability in a small online shop.", "takeaways": ["Asset: the customer database. Threat: a hacker. Vulnerability: the shared password.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 4,
+      "summary": "The different kinds of threat actors, what drives them, and the security researchers who find weaknesses to make systems safer.",
+      "glossary": [
+        ["Cybercriminal", "An attacker motivated by money, through scams, stolen cards or ransomware."],
+        ["Hacktivist", "Hacks to make a political or social statement."],
+        ["Insider threat", "Someone inside the organisation who causes harm, on purpose or by accident."],
+        ["Nation-state actor", "A well-funded hacking team working for a government."],
+        ["Script kiddie", "A beginner using ready-made hacking tools without understanding them."],
+        ["Bug bounty", "A programme where companies pay researchers for reporting vulnerabilities."]
+      ],
+      "practice": "Find one real news story about a cyber attack. Decide which type of threat actor was behind it and what they wanted (money, a statement, secrets, or something else).",
+      "quiz": [
+        {
+          "question": "A bank employee copies customer records onto a flash drive before resigning. What type of threat actor is this?",
+          "options": ["Hacktivist", "Script kiddie", "Insider threat", "Nation-state actor"],
+          "correctIndex": 2,
+          "explanation": "They're an insider threat, because they already had access as an employee."
+        },
+        {
+          "question": "Which threat actors are best funded and most patient, sometimes hiding in networks for months?",
+          "options": ["Script kiddies", "Nation-state actors", "Hacktivists", "Security researchers"],
+          "correctIndex": 1,
+          "explanation": "Nation-state actors work for governments, are well funded and can stay hidden for a long time."
+        },
+        {
+          "question": "What mainly motivates hacktivists?",
+          "options": ["Money", "A political or social statement", "Fame on a bug bounty leaderboard", "Testing tools"],
+          "correctIndex": 1,
+          "explanation": "Hacktivists attack to make a statement, for example by defacing a website or leaking documents."
+        },
+        {
+          "question": "A researcher finds a flaw and reports it to the company, which pays a reward. What is this called?",
+          "options": ["Ransomware", "A bug bounty", "Phishing", "A botnet"],
+          "correctIndex": 1,
+          "explanation": "Bug bounty programmes reward researchers who responsibly report vulnerabilities."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Cybercriminals are the biggest group of threat actors. They're in it for money, through scams, stolen cards and ransomware.", "takeaways": ["Cybercriminals are motivated by money.", "Scams, card theft and ransomware are their common tools."] },
+        "2": { "summary": "Hacktivists hack to make a political or social statement, such as defacing a government website or leaking documents.", "takeaways": ["Hacktivists want attention for a cause, not usually money.", "It may feel like protest to them, but it's still a crime."] },
+        "3": { "summary": "Insider threats come from people already inside the company. Some act on purpose; others cause harm by accident, like clicking a bad link.", "takeaways": ["Insiders already have access.", "Insider threats can be deliberate or accidental."] },
+        "4": { "summary": "Nation-state actors are government hacking teams. They're well funded, patient, and can spy, steal secrets or target critical infrastructure.", "takeaways": ["Nation-state actors are the most powerful attackers.", "They can stay hidden inside networks for months."] },
+        "5": { "summary": "Script kiddies are beginners using ready-made tools they don't fully understand, but they can still knock a website offline.", "takeaways": ["Don't underestimate unskilled attackers with powerful tools.", "Basic security stops most of these attacks."] },
+        "6": { "summary": "Security researchers find vulnerabilities to make systems safer, report them to the company, and are often paid through bug bounties.", "takeaways": ["Not everyone who finds weaknesses is an attacker.", "Responsible reporting and bug bounties make systems safer."] },
+        "7": { "summary": "Recap of Class 4: the main types of threat actors and their motives.", "takeaways": ["An employee stealing data on the way out is an insider threat.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 5,
+      "summary": "Malware and its main types: viruses, worms, trojans, ransomware, spyware, rootkits and botnets.",
+      "glossary": [
+        ["Malware", "Malicious software designed to harm a device, steal data or take control."],
+        ["Virus", "Attaches to a file and spreads when someone runs it."],
+        ["Worm", "Spreads by itself across networks without anyone clicking."],
+        ["Trojan", "Pretends to be useful software but opens a back door."],
+        ["Ransomware", "Locks or encrypts files and demands payment."],
+        ["Spyware", "Secretly watches what you do, such as recording passwords."],
+        ["Rootkit", "Hides deep in the operating system to give hidden control."],
+        ["Botnet", "A network of infected devices (bots) controlled by an attacker."]
+      ],
+      "practice": "Check that automatic updates are turned on for your phone and computer, and find out where your important files are backed up. Write down one change you'll make to protect yourself from ransomware.",
+      "quiz": [
+        {
+          "question": "A program spreads from computer to computer across a network without anyone opening a file. What is it?",
+          "options": ["A virus", "A worm", "A trojan", "Spyware"],
+          "correctIndex": 1,
+          "explanation": "Worms spread by themselves. A virus needs someone to run an infected file."
+        },
+        {
+          "question": "What's one of the best defences against ransomware?",
+          "options": ["Paying quickly", "Good backups", "Turning off the screen", "Using a bigger hard drive"],
+          "correctIndex": 1,
+          "explanation": "With good backups you can restore your files without paying the attackers."
+        },
+        {
+          "question": "A free game you downloaded quietly opens a back door for an attacker. What type of malware is it?",
+          "options": ["Trojan", "Worm", "Botnet", "Rootkit"],
+          "correctIndex": 0,
+          "explanation": "A trojan hides the danger inside something that looks useful, like the wooden horse in the old story."
+        },
+        {
+          "question": "Thousands of infected devices are used together to flood a website. What is this group of devices called?",
+          "options": ["A firewall", "A botnet", "An intranet", "A rootkit"],
+          "correctIndex": 1,
+          "explanation": "A botnet is a network of infected devices controlled remotely, often without their owners knowing."
+        },
+        {
+          "question": "Why are rootkits so hard to deal with?",
+          "options": ["They're very loud", "They hide from security tools deep in the operating system", "They only affect printers", "They delete themselves"],
+          "correctIndex": 1,
+          "explanation": "Rootkits hide deep in the system. Sometimes the safest fix is to wipe and reinstall."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Malware, short for malicious software, is any program designed to harm a device, steal data or take control of a system.", "takeaways": ["Malware is an umbrella term for harmful software.", "There are several types, each working differently."] },
+        "2": { "summary": "A virus attaches to a normal file or program and spreads when someone runs it, for example an infected attachment or cracked software.", "takeaways": ["Viruses need a person to run the infected file.", "Avoid unknown attachments and cracked software."] },
+        "3": { "summary": "Worms spread on their own across networks, hunting for computers that haven't been updated, and can infect thousands of systems in hours.", "takeaways": ["Worms don't need anyone to click.", "Keeping systems updated stops many worms."] },
+        "4": { "summary": "A trojan pretends to be useful, like a free game or fake update. Once installed, it quietly opens a back door for the attacker.", "takeaways": ["Trojans hide danger inside something attractive.", "Only install software from trusted sources."] },
+        "5": { "summary": "Ransomware locks or encrypts your files and demands payment. It has shut down hospitals and businesses worldwide.", "takeaways": ["Ransomware holds your data hostage.", "Good backups let you recover without paying."] },
+        "6": { "summary": "Spyware hides on a device and secretly records passwords, tracks location or reads messages, usually without you noticing.", "takeaways": ["Spyware works silently in the background.", "It often steals passwords as you type them."] },
+        "7": { "summary": "Rootkits burrow deep into the operating system to give an attacker hidden control, and can hide from your security tools.", "takeaways": ["Rootkits are built to stay hidden.", "Wiping and reinstalling is sometimes the only safe fix."] },
+        "8": { "summary": "A botnet is a network of infected devices (bots) controlled by an attacker, used to send spam or flood websites.", "takeaways": ["Each infected device in a botnet is a bot.", "Owners usually don't know their device is involved."] },
+        "9": { "summary": "Recap of Class 5: the main types of malware and how they spread.", "takeaways": ["Malware that spreads by itself is a worm.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 6,
+      "summary": "Attacks that target people instead of machines: phishing, spear phishing, social engineering, credential theft, password attacks and business email compromise.",
+      "glossary": [
+        ["Phishing", "A fake message pretending to be from someone you trust, to trick you."],
+        ["Spear phishing", "Phishing aimed at one specific person, using research about them."],
+        ["Social engineering", "Manipulating people instead of hacking machines."],
+        ["Credential theft", "Stealing usernames and passwords."],
+        ["Brute force attack", "Trying huge numbers of password guesses until one works."],
+        ["Two-step verification", "A second check, such as a code, so a stolen password alone isn't enough."],
+        ["Business email compromise", "Pretending to be a boss or supplier to trick staff into making payments."]
+      ],
+      "practice": "Your assignment: create a simple threat model for a small business. List its 3 most valuable assets, the 3 most likely threats (include at least one social engineering attack), and one control for each.",
+      "quiz": [
+        {
+          "question": "Your boss emails asking you to urgently pay a supplier using new bank details. What should you do?",
+          "options": ["Pay quickly so you don't upset them", "Reply to the email to confirm", "Call your boss on a number you already know before paying", "Forward it to the supplier"],
+          "correctIndex": 2,
+          "explanation": "This could be business email compromise. Always confirm payment changes using a known phone number, never by replying."
+        },
+        {
+          "question": "What makes spear phishing different from normal phishing?",
+          "options": ["It's sent to thousands of people", "It's aimed at one person and uses research about them", "It only happens by phone", "It never uses links"],
+          "correctIndex": 1,
+          "explanation": "Spear phishing is personal. The attacker researches you first so the message feels believable."
+        },
+        {
+          "question": "Why does turning on two-step verification help against credential theft?",
+          "options": ["It makes passwords shorter", "A stolen password alone isn't enough to log in", "It hides your username", "It blocks all emails"],
+          "correctIndex": 1,
+          "explanation": "Even if an attacker steals your password, they still need the second step, such as a code on your phone."
+        },
+        {
+          "question": "Why is reusing the same password on many websites dangerous?",
+          "options": ["It's hard to remember", "One leak lets attackers try it on your other accounts", "Websites don't allow it", "It slows down your phone"],
+          "correctIndex": 1,
+          "explanation": "If one site leaks your password, attackers try it on your email and bank. Use long, unique passwords and a password manager."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Phishing is a fake message pretending to be from someone you trust, like your bank, to trick you into clicking a link, sharing a password or sending money.", "takeaways": ["Phishing targets people, not computers.", "Be suspicious of unexpected messages asking you to act."] },
+        "2": { "summary": "Spear phishing is aimed at one specific person. The attacker researches your name, job and even your boss's name so the message feels real.", "takeaways": ["Spear phishing is personal and researched.", "What you share on social media can be used against you."] },
+        "3": { "summary": "Social engineering means manipulating people instead of machines, such as a fake IT support call or following staff into an office.", "takeaways": ["Phishing is one type of social engineering.", "Attackers use urgency, fear and kindness to rush you."] },
+        "4": { "summary": "Credential theft means stealing usernames and passwords, often with fake login pages that look exactly like the real one.", "takeaways": ["Always check the website address before logging in.", "Two-step verification protects you if a password is stolen."] },
+        "5": { "summary": "Brute force attacks try huge numbers of password guesses. Reused passwords let one leak unlock many accounts.", "takeaways": ["Use long, unique passwords for every account.", "A password manager makes this easy."] },
+        "6": { "summary": "Business email compromise is when an attacker pretends to be a boss or supplier and asks staff for an urgent payment. Companies have lost millions this way.", "takeaways": ["Never change payment details based on an email alone.", "Confirm by calling a number you already know."] },
+        "7": { "summary": "Recap of Class 6 and your threat model assignment.", "takeaways": ["Confirm unusual payment requests by phone before paying.", "Take the class quiz in the Quiz tab, then complete the assignment."] }
+      }
+    },
+    {
+      "class": 7,
+      "summary": "What a computer network is, LANs and WANs, the internet versus an intranet, and the devices that make networks work.",
+      "glossary": [
+        ["Computer network", "Two or more devices connected so they can share data."],
+        ["LAN", "Local area network: devices in one small area, like a home or office."],
+        ["WAN", "Wide area network: connects networks across long distances."],
+        ["Internet", "The global network of networks that anyone can connect to."],
+        ["Intranet", "A private network used only inside an organisation."],
+        ["Switch", "Connects devices inside a local network."],
+        ["Router", "Connects different networks together, like your home to the internet."],
+        ["Firewall", "Decides which traffic is allowed in or out between networks."]
+      ],
+      "practice": "Look at your home or office network. List every device connected to it, find your router, and work out whether you're on a LAN, a WAN or both.",
+      "quiz": [
+        {
+          "question": "Which device connects your home network to the internet?",
+          "options": ["Switch", "Router", "Printer", "Monitor"],
+          "correctIndex": 1,
+          "explanation": "A router connects different networks together, such as your home network and the internet."
+        },
+        {
+          "question": "A bank links its branches in Lagos, Abuja and Uyo. What type of network is that?",
+          "options": ["LAN", "WAN", "Intranet only", "Bluetooth"],
+          "correctIndex": 1,
+          "explanation": "A wide area network (WAN) connects networks across long distances."
+        },
+        {
+          "question": "What's the difference between the internet and an intranet?",
+          "options": ["There's no difference", "The internet is public; an intranet is private to one organisation", "An intranet is bigger", "The internet only works in offices"],
+          "correctIndex": 1,
+          "explanation": "Anyone can join the internet. An intranet is a private network only staff can reach."
+        },
+        {
+          "question": "Which device decides which traffic is allowed into or out of a network?",
+          "options": ["Firewall", "Switch", "Keyboard", "Modem cable"],
+          "correctIndex": 0,
+          "explanation": "A firewall sits between networks and filters traffic based on rules."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "A computer network is two or more devices connected so they can share data, like files, printers or an internet connection. You can't protect a network without understanding how it works.", "takeaways": ["A network connects devices so they can share data.", "Networking knowledge is the base for network security."] },
+        "2": { "summary": "A LAN connects devices in one small area like a home or school lab. A WAN connects networks across long distances, like a bank's branches in different cities.", "takeaways": ["LAN = local, small area.", "WAN = wide, long distances."] },
+        "3": { "summary": "The internet is the biggest WAN, a global network of networks anyone can join. An intranet is a private network only an organisation's staff can reach.", "takeaways": ["The internet is public and global.", "An intranet is private to one organisation."] },
+        "4": { "summary": "A switch connects devices inside a local network, a router connects different networks, and a firewall decides which traffic is allowed in or out.", "takeaways": ["Switch: inside a local network.", "Router: between networks.", "Firewall: filters traffic."] },
+        "5": { "summary": "Recap of Class 7: networks, LANs and WANs, and network devices.", "takeaways": ["The router connects your home network to the internet.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 8,
+      "summary": "Why networks are described in layers, the seven layers of the OSI model, the four-layer TCP/IP model, and how encapsulation moves data through the layers.",
+      "glossary": [
+        ["Network model", "A way of splitting networking into layers, each with one job."],
+        ["OSI model", "A seven-layer model: physical, data link, network, transport, session, presentation, application."],
+        ["TCP/IP model", "The four-layer model the internet uses: network access, internet, transport, application."],
+        ["TCP / UDP", "Transport-layer protocols that get data to the right program."],
+        ["Encapsulation", "Each layer wrapping data with its own information as it goes down the layers."]
+      ],
+      "practice": "Write the seven OSI layers in order from 1 to 7, and next to each one write a device, protocol or example (for example: layer 3, routers and IP addresses).",
+      "quiz": [
+        {
+          "question": "Routers and IP addresses work at which OSI layer?",
+          "options": ["Layer 1, physical", "Layer 2, data link", "Layer 3, network", "Layer 7, application"],
+          "correctIndex": 2,
+          "explanation": "Layer 3, the network layer, is where routers use IP addresses to find a path between networks."
+        },
+        {
+          "question": "How many layers does the TCP/IP model have?",
+          "options": ["Two", "Four", "Seven", "Ten"],
+          "correctIndex": 1,
+          "explanation": "TCP/IP has four layers: network access, internet, transport and application."
+        },
+        {
+          "question": "Which OSI layer is the one you actually use, such as websites and email?",
+          "options": ["Physical", "Transport", "Session", "Application"],
+          "correctIndex": 3,
+          "explanation": "Layer 7, application, is where the services people use live."
+        },
+        {
+          "question": "What is encapsulation?",
+          "options": ["Encrypting a hard drive", "Each layer wrapping the data with its own information", "Deleting old data", "Connecting two routers"],
+          "correctIndex": 1,
+          "explanation": "Like putting a letter in an envelope and then a parcel, each layer adds its own wrapper. The receiver unwraps it layer by layer."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Network models split networking into layers, each with one job. They help you find where a problem is, and where an attack is happening.", "takeaways": ["Each layer has one job.", "Layers help with troubleshooting and security."] },
+        "2": { "summary": "OSI layer 1 is physical (cables and signals), layer 2 is data link (switches and hardware addresses), and layer 3 is network (routers and IP addresses).", "takeaways": ["Layer 1: physical.", "Layer 2: data link, switches.", "Layer 3: network, routers and IP."] },
+        "3": { "summary": "Layer 4 is transport (TCP or UDP). Layers 5 and 6, session and presentation, manage the conversation and data format, including encryption. Layer 7 is application.", "takeaways": ["Layer 4: transport, TCP and UDP.", "Layers 5–6: session and presentation.", "Layer 7: application, like websites and email."] },
+        "4": { "summary": "The internet runs on the TCP/IP model, which has four layers: network access, internet, transport and application.", "takeaways": ["TCP/IP is the model used in practice.", "It combines some OSI layers, but the ideas are the same."] },
+        "5": { "summary": "Encapsulation is how data moves down the layers: each layer wraps the data with its own information, and the receiver unwraps it layer by layer.", "takeaways": ["Each layer adds its own wrapper.", "The receiving computer unwraps it in reverse."] },
+        "6": { "summary": "Recap of Class 8: network models, the OSI and TCP/IP layers, and encapsulation.", "takeaways": ["Routers and IP addresses work at layer 3.", "Take the class quiz in the Quiz tab to check your understanding."] }
+      }
+    },
+    {
+      "class": 9,
+      "summary": "What IP addresses are, IPv4 and IPv6, public and private addresses, and how MAC addresses differ. More lessons for this class are coming soon.",
+      "glossary": [
+        ["IP address", "The address that tells data where to go on a network."],
+        ["IPv4", "Four numbers separated by dots, like 192.168.1.10; about 4 billion addresses."],
+        ["IPv6", "A much longer address format with a practically endless supply."],
+        ["Private IP address", "Only works inside a local network."],
+        ["Public IP address", "The address the internet sees for your router."],
+        ["MAC address", "A hardware address built into a network card."]
+      ],
+      "practice": "On your phone or computer, find your device's private IP address and MAC address in the network settings. Then search 'what is my IP' in a browser to see your public IP address. Are they the same?",
+      "quiz": [
+        {
+          "question": "Why was IPv6 created?",
+          "options": ["IPv4 was too fast", "IPv4 doesn't have enough addresses for every device", "To replace MAC addresses", "To make Wi-Fi faster"],
+          "correctIndex": 1,
+          "explanation": "IPv4 allows about four billion addresses, which isn't enough. IPv6 gives a practically endless supply."
+        },
+        {
+          "question": "Which address does the internet see when you browse from home?",
+          "options": ["Your phone's MAC address", "Your laptop's private IP", "Your router's public IP", "Your email address"],
+          "correctIndex": 2,
+          "explanation": "Your devices use private IPs at home. The router has one public IP that the internet sees, and translates between them."
+        },
+        {
+          "question": "Which of these is a valid IPv4 address?",
+          "options": ["192.168.1.10", "192.168.1", "hello.world", "2001:db8::1"],
+          "correctIndex": 0,
+          "explanation": "IPv4 uses four numbers separated by dots. 2001:db8::1 is an IPv6 address."
+        },
+        {
+          "question": "What do switches use to deliver data on a local network?",
+          "options": ["Public IP addresses", "MAC addresses", "Website names", "Passwords"],
+          "correctIndex": 1,
+          "explanation": "The MAC address identifies the device itself on the local network, and switches use it to deliver data."
+        }
+      ],
+      "lessons": {
+        "1": { "summary": "Every device on a network needs an IP address so data knows where to go, like a house address for your messages and web pages.", "takeaways": ["An IP address tells data where to go.", "Without it, data couldn't find your device."] },
+        "2": { "summary": "IPv4 uses four numbers separated by dots, like 192.168.1.10, and allows about four billion addresses. IPv6 uses much longer addresses with a practically endless supply.", "takeaways": ["IPv4: four numbers with dots, about 4 billion addresses.", "IPv6: longer addresses, practically unlimited."] },
+        "3": { "summary": "Home devices use private IP addresses that only work inside the local network. The router has one public IP that the internet sees, and translates between the two.", "takeaways": ["Private IPs work only inside your network.", "Your router shares one public IP for all your devices."] },
+        "4": { "summary": "A MAC address is a hardware address built into the network card. IP addresses can change between networks, but the MAC address identifies the device on the local network.", "takeaways": ["MAC addresses are built into the hardware.", "Switches use MAC addresses to deliver data locally.", "Take the class quiz in the Quiz tab. More lessons for this class are coming soon."] }
+      }
+    }
+  ]
+}

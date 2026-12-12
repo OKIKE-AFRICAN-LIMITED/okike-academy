@@ -941,7 +941,7 @@ export function CoursePlayer({
                         </div>
                       </div>
                     ) : (
-                      <article className="lesson-prose">
+                      <article className="lesson-prose [&_table]:w-full [&_table]:my-3 [&_table]:text-sm [&_table]:border [&_table]:border-[#e7e7e1] [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-lg [&_table]:overflow-hidden [&_th]:text-left [&_th]:font-semibold [&_th]:bg-[#fafaf7] [&_th]:text-[#595954] [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:border-b [&_th]:border-[#e7e7e1] [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:align-top [&_td]:border-b [&_td]:border-[#f0f0ea] [&_tr:last-child_td]:border-b-0 [&_td:first-child]:whitespace-nowrap [&_td:first-child]:w-px">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {activeLesson.contentMarkdown}
                         </ReactMarkdown>
@@ -1051,7 +1051,48 @@ export function CoursePlayer({
                         No quiz questions for this lesson.
                       </p>
                     ) : (
-                      activeLesson.quiz.map((q, qIdx) => {
+                      <>
+                      {(() => {
+                        const picks = quizSelections[activeLesson.id] || {};
+                        const answeredCount = Object.keys(picks).length;
+                        const score = activeLesson.quiz.filter((q, i) => picks[i] === q.correctIndex).length;
+                        const total = activeLesson.quiz.length;
+                        const finished = answeredCount === total;
+                        return (
+                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f4f4ef] px-4 py-3">
+                            <div className="text-sm">
+                              {finished ? (
+                                <>
+                                  <span className="font-bold">You scored {score} of {total}.</span>{" "}
+                                  <span className="text-[#595954]">
+                                    {score === total
+                                      ? "Excellent, you've got this class covered."
+                                      : score >= Math.ceil(total / 2)
+                                        ? "Good work. Review the explanations below for the ones you missed."
+                                        : "Rewatch the class, then try again."}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="text-[#595954]">
+                                  {total} questions on this class. Answered {answeredCount} of {total}.
+                                </span>
+                              )}
+                            </div>
+                            {answeredCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setQuizSelections((prev) => ({ ...prev, [activeLesson.id]: {} }))
+                                }
+                                className="h-8 px-3 rounded-lg border border-[#d9d9d3] bg-white hover:border-[#0e0e0e] text-xs font-semibold"
+                              >
+                                Try again
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
+                      {activeLesson.quiz.map((q, qIdx) => {
                         const selected = quizSelections[activeLesson.id]?.[qIdx];
                         const answered = selected !== undefined;
                         const isCorrect = selected === q.correctIndex;
@@ -1066,7 +1107,7 @@ export function CoursePlayer({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               {q.options.map((opt, oIdx) => {
                                 let btnClass =
-                                  "border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#f7f7f2] text-[#0e0e0e]";
+                                  answered ? "border-[#e7e7e1] bg-white text-[#80807a]" : "border-[#e7e7e1] hover:border-[#0e0e0e] bg-white text-[#0e0e0e]";
                                 if (answered) {
                                   if (oIdx === q.correctIndex) {
                                     btnClass =
@@ -1080,6 +1121,8 @@ export function CoursePlayer({
                                   <button
                                     key={oIdx}
                                     type="button"
+                                    disabled={answered}
+                                    aria-pressed={selected === oIdx}
                                     onClick={() =>
                                       setQuizSelections((prev) => ({
                                         ...prev,
@@ -1089,7 +1132,7 @@ export function CoursePlayer({
                                         },
                                       }))
                                     }
-                                    className={`text-left px-4 py-3 border text-sm transition-colors rounded-lg ${btnClass}`}
+                                    className={`text-left px-4 py-3 border text-sm transition-colors rounded-lg disabled:cursor-default ${btnClass}`}
                                   >
                                     {opt}
                                   </button>
@@ -1112,7 +1155,8 @@ export function CoursePlayer({
                             )}
                           </div>
                         );
-                      })
+                      })}
+                      </>
                     )}
                   </div>
                 )}
