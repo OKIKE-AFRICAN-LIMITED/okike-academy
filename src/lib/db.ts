@@ -79,6 +79,8 @@ async function initSchema(db: Client): Promise<void> {
     "ALTER TABLE lessons ADD COLUMN licenses_json TEXT",
     "ALTER TABLE lessons ADD COLUMN qa_report_json TEXT",
     "ALTER TABLE lessons ADD COLUMN sme_review_json TEXT",
+    // Drafts stay out of the public catalog until published from the Studio
+    "ALTER TABLE courses ADD COLUMN published INTEGER NOT NULL DEFAULT 1",
   ];
   for (const sql of extraCols) {
     try {
@@ -87,6 +89,20 @@ async function initSchema(db: Client): Promise<void> {
       // Column already exists
     }
   }
+
+  // Each learner's progress, keyed by their Supabase user id.
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS lesson_progress (
+      user_id TEXT NOT NULL,
+      lesson_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      completed_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, lesson_id)
+    )
+  `);
+  await db.execute(
+    "CREATE INDEX IF NOT EXISTS idx_lesson_progress_user_course ON lesson_progress (user_id, course_id)"
+  );
 }
 
 export async function ensureDb(): Promise<Client> {
@@ -149,8 +165,8 @@ export async function saveGeneratedCourse(
   const createdAt = new Date().toISOString();
 
   await db.execute({
-    sql: `INSERT INTO courses (id, slug, title, topic, description, level, estimated_hours, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO courses (id, slug, title, topic, description, level, estimated_hours, created_at, published)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
     args: [
       courseId,
       slug,
@@ -227,8 +243,8 @@ export async function saveCourseRoadmap(
   const createdAt = new Date().toISOString();
 
   await db.execute({
-    sql: `INSERT INTO courses (id, slug, title, topic, description, level, estimated_hours, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO courses (id, slug, title, topic, description, level, estimated_hours, created_at, published)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
     args: [
       courseId,
       slug,
@@ -355,18 +371,28 @@ export async function populateModuleLessons(
   }
 }
 
-export async function listCourses(): Promise<CourseSummary[]> {
+export async function listCourses(
+  options: { includeDrafts?: boolean; userId?: string | null } = {}
+): Promise<CourseSummary[]> {
   const db = await ensureDb();
-  const res = await db.execute(`
+  const where = options.includeDrafts ? "" : "WHERE c.published = 1";
+  const res = await db.execute({
+    args: [options.userId ?? ""],
+    sql: `
     SELECT
       c.*,
       (SELECT COUNT(*) FROM modules m WHERE m.course_id = c.id) AS module_count,
       (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count,
-      (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.completed = 1) AS completed_lessons,
-      (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.video_status = 'ready') AS ready_videos
+      (SELECT COUNT(*) FROM lesson_progress p WHERE p.course_id = c.id AND p.user_id = ?) AS completed_lessons,
+      (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.video_status = 'ready') AS ready_videos,
+      (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
+         WHERE l.course_id = c.id AND l.video_url IS NOT NULL
+         ORDER BY m.order_index ASC, l.order_index ASC LIMIT 1) AS cover_video_url
     FROM courses c
-    ORDER BY c.created_at DESC
-  `);
+    ${where}
+    ORDER BY c.published DESC, c.created_at DESC
+  `,
+  });
 
   return res.rows.map((row) => ({
     id: String(row.id),
@@ -377,11 +403,25 @@ export async function listCourses(): Promise<CourseSummary[]> {
     level: String(row.level),
     estimatedHours: Number(row.estimated_hours),
     createdAt: String(row.created_at),
+    published: Number(row.published ?? 1) === 1,
     moduleCount: Number(row.module_count),
     lessonCount: Number(row.lesson_count),
     completedLessons: Number(row.completed_lessons),
     readyVideos: Number(row.ready_videos),
+    coverVideoUrl: row.cover_video_url ? String(row.cover_video_url) : null,
   }));
+}
+
+export async function setCoursePublished(
+  courseId: string,
+  published: boolean
+): Promise<boolean> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "UPDATE courses SET published = ? WHERE id = ?",
+    args: [published ? 1 : 0, courseId],
+  });
+  return res.rowsAffected > 0;
 }
 
 function mapLessonRow(row: Record<string, unknown>): Lesson {
@@ -413,7 +453,10 @@ function mapLessonRow(row: Record<string, unknown>): Lesson {
   };
 }
 
-export async function getCourseById(courseId: string): Promise<Course | null> {
+export async function getCourseById(
+  courseId: string,
+  userId?: string | null
+): Promise<Course | null> {
   const db = await ensureDb();
   const cRes = await db.execute({
     sql: "SELECT * FROM courses WHERE id = ? OR slug = ? LIMIT 1",
@@ -432,9 +475,20 @@ export async function getCourseById(courseId: string): Promise<Course | null> {
     args: [actualId],
   });
 
+  // Completion is per learner; signed-out callers see nothing completed.
+  const doneIds = new Set<string>();
+  if (userId) {
+    const pRes = await db.execute({
+      sql: "SELECT lesson_id FROM lesson_progress WHERE user_id = ? AND course_id = ?",
+      args: [userId, actualId],
+    });
+    for (const r of pRes.rows) doneIds.add(String(r.lesson_id));
+  }
+
   const lessonsByModule = new Map<string, Lesson[]>();
   for (const row of lRes.rows) {
     const lesson = mapLessonRow(row as Record<string, unknown>);
+    lesson.completed = doneIds.has(lesson.id);
     const list = lessonsByModule.get(lesson.moduleId) || [];
     list.push(lesson);
     lessonsByModule.set(lesson.moduleId, list);
@@ -458,12 +512,14 @@ export async function getCourseById(courseId: string): Promise<Course | null> {
     level: String(cRow.level),
     estimatedHours: Number(cRow.estimated_hours),
     createdAt: String(cRow.created_at),
+    published: Number(cRow.published ?? 1) === 1,
     modules,
   };
 }
 
 export async function deleteCourse(courseId: string): Promise<void> {
   const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM lesson_progress WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM lessons WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM modules WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM courses WHERE id = ?", args: [courseId] });
@@ -847,4 +903,32 @@ Adding \`display: flex\` to a parent container unlocks effortless alignment:
     "ltx-video",
     starter
   );
+}
+
+/** Marks a lesson done (or not done) for one learner. */
+export async function setLessonProgress(
+  userId: string,
+  lessonId: string,
+  completed: boolean
+): Promise<boolean> {
+  const db = await ensureDb();
+  const lRes = await db.execute({
+    sql: "SELECT course_id FROM lessons WHERE id = ? LIMIT 1",
+    args: [lessonId],
+  });
+  if (lRes.rows.length === 0) return false;
+  if (completed) {
+    await db.execute({
+      sql: `INSERT INTO lesson_progress (user_id, lesson_id, course_id, completed_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT (user_id, lesson_id) DO NOTHING`,
+      args: [userId, lessonId, String(lRes.rows[0].course_id), new Date().toISOString()],
+    });
+  } else {
+    await db.execute({
+      sql: "DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
+      args: [userId, lessonId],
+    });
+  }
+  return true;
 }

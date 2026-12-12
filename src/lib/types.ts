@@ -127,6 +127,7 @@ export interface Course {
   level: string;
   estimatedHours: number;
   createdAt: string;
+  published: boolean;
   modules: CourseModule[];
 }
 
@@ -139,10 +140,12 @@ export interface CourseSummary {
   level: string;
   estimatedHours: number;
   createdAt: string;
+  published: boolean;
   moduleCount: number;
   lessonCount: number;
   completedLessons: number;
   readyVideos: number;
+  coverVideoUrl: string | null;
 }
 
 export interface GeneratedCoursePayload {

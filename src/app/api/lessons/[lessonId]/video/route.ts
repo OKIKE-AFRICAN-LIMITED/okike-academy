@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { getLessonById, updateLesson } from "@/lib/db";
 import { storeMediaFile } from "@/lib/storage";
@@ -6,6 +7,8 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ lessonId: string }> }
 ) {
+  const auth = await requireStaffApi();
+  if (auth instanceof NextResponse) return auth;
   try {
     const { lessonId } = await context.params;
     const lesson = await getLessonById(lessonId);

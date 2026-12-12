@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { getCurrentUser } from "@/lib/auth";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -15,23 +16,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Okike Academy — AI Course & Video Learning Platform",
+  title: "Okike Academy — Video Courses",
   description:
-    "Structured learning roadmaps, interactive lessons, quizzes, and narrated motion-graphics videos by Okike Academy.",
+    "Short, focused video lessons arranged into classes. Learn practical skills like cybersecurity at your own pace with Okike Academy.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUser();
   return (
     <html
       lang="en"
       className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#ffffff] text-[#0e0e0e]">
-        <Navbar />
+        <Navbar
+          user={
+            user
+              ? { name: user.name, email: user.email, isStaff: user.isStaff }
+              : null
+          }
+        />
         <div className="flex-1 flex flex-col">{children}</div>
       </body>
     </html>

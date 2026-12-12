@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Course, Lesson, SmeReview, VideoStatus } from "@/lib/types";
 import { InstitutionalCompliancePanel } from "@/components/InstitutionalCompliancePanel";
 import {
+  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Check,
@@ -33,6 +34,10 @@ import {
 
 interface CoursePlayerProps {
   initialCourse: Course;
+  /** Shows builder tools: video generation, scripts, QA review. */
+  studioMode?: boolean;
+  /** Lesson to open first (e.g. the start of a class picked on the home page). */
+  startLessonId?: string;
 }
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -86,7 +91,11 @@ function StatusPill({ status }: { status: VideoStatus }) {
   );
 }
 
-export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
+export function CoursePlayer({
+  initialCourse,
+  studioMode = false,
+  startLessonId,
+}: CoursePlayerProps) {
   const [course, setCourse] = useState<Course>(initialCourse);
   const allLessons = useMemo(
     () =>
@@ -96,13 +105,24 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
     [course]
   );
 
+  // Open the requested lesson, otherwise resume at the first unfinished one.
   const [activeLessonId, setActiveLessonId] = useState<string>(
-    allLessons[0]?.id || ""
+    () =>
+      (startLessonId && allLessons.some((l) => l.id === startLessonId)
+        ? startLessonId
+        : allLessons.find((l) => !l.completed)?.id) ||
+      allLessons[0]?.id ||
+      ""
   );
+  // When a part finishes, start the next one automatically.
+  const [autoplayNext, setAutoplayNext] = useState(true);
+  // True only when the current lesson was opened by auto-play, so it starts playing.
+  const [autoStart, setAutoStart] = useState(false);
   const [activeTab, setActiveTab] = useState<"lesson" | "quiz" | "tools" | "qa">(
     "lesson"
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
 
   const [copiedCode, setCopiedCode] = useState(false);
   const [editableCode, setEditableCode] = useState<Record<string, string>>({});
@@ -163,6 +183,24 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
     return () => clearInterval(timer);
   }, [hasActiveRender, course.id]);
 
+  // Keep the current lesson visible in the roadmap (e.g. after auto-play or ?class=N).
+  useEffect(() => {
+    const aside = sidebarRef.current;
+    const el = aside?.querySelector<HTMLElement>(
+      `[data-lesson-id="${activeLessonId}"]`
+    );
+    if (!aside || !el) return;
+    // Scroll only the roadmap, never the page itself.
+    const elTop =
+      el.getBoundingClientRect().top - aside.getBoundingClientRect().top + aside.scrollTop;
+    const outOfView =
+      elTop < aside.scrollTop ||
+      elTop + el.offsetHeight > aside.scrollTop + aside.clientHeight;
+    if (outOfView) {
+      aside.scrollTo({ top: Math.max(0, elTop - aside.clientHeight / 3) });
+    }
+  }, [activeLessonId]);
+
   function patchLessonInState(updated: Lesson) {
     setCourse((prev) => ({
       ...prev,
@@ -181,6 +219,26 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed: nextVal }),
     });
+  }
+
+  async function markCompleted(lesson: Lesson) {
+    if (lesson.completed) return;
+    patchLessonInState({ ...lesson, completed: true });
+    await fetch(`/api/lessons/${lesson.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ completed: true }),
+    }).catch(() => {});
+  }
+
+  function handleVideoEnded() {
+    if (!activeLesson) return;
+    void markCompleted(activeLesson);
+    if (autoplayNext && nextLesson?.videoUrl) {
+      setAutoStart(true);
+      setActiveLessonId(nextLesson.id);
+      setActiveTab("lesson");
+    }
   }
 
   async function handleQueueVideo(lesson: Lesson) {
@@ -330,6 +388,7 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
   }
 
   function selectLesson(id: string) {
+    setAutoStart(false);
     setActiveLessonId(id);
     setActiveTab("lesson");
     setSidebarOpen(false);
@@ -353,6 +412,24 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
   const ytEmbed = activeLesson.videoUrl
     ? getYouTubeEmbedUrl(activeLesson.videoUrl)
     : null;
+  const activeModule = course.modules.find(
+    (m) => m.id === activeLesson.moduleId
+  );
+  const partNumber =
+    (activeModule?.lessons.findIndex((l) => l.id === activeLesson.id) ?? -1) + 1;
+  const nextIsNewClass =
+    nextLesson !== null && nextLesson.moduleId !== activeLesson.moduleId;
+  // Learners only see tabs that have something in them.
+  const tabs: { id: "lesson" | "quiz" | "tools" | "qa"; show: boolean }[] = [
+    { id: "lesson", show: true },
+    { id: "quiz", show: studioMode || activeLesson.quiz.length > 0 },
+    { id: "tools", show: studioMode },
+    { id: "qa", show: studioMode },
+  ];
+  const visibleTabs = tabs.filter((t) => t.show);
+  const currentTab = visibleTabs.some((t) => t.id === activeTab)
+    ? activeTab
+    : "lesson";
 
   return (
     <div className="flex-1 flex flex-col bg-[#ffffff]">
@@ -379,16 +456,29 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
               <span>{course.level}</span>
               <span>/</span>
               <span>
-                {completedCount}/{allLessons.length} DONE ({progressPct}%)
+                {completedCount}/{allLessons.length} lessons done ({progressPct}%)
               </span>
-              <span>/</span>
-              <span className="text-[#0e0e0e] font-semibold">
-                {readyVideosCount}/{allLessons.length} VIDEOS READY
-              </span>
+              {studioMode && (
+                <>
+                  <span>/</span>
+                  <span className="text-[#0e0e0e] font-semibold">
+                    {readyVideosCount}/{allLessons.length} videos ready
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
+        {!studioMode ? (
+          <Link
+            href="/"
+            className="text-xs font-semibold h-10 px-3.5 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden />
+            All courses
+          </Link>
+        ) : (
         <div className="flex items-center gap-2">
           {pendingVideosCount > 0 && (
             <button
@@ -413,15 +503,17 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
             Video Queue
           </Link>
         </div>
+        )}
       </div>
 
       {/* Main 2-Column Layout */}
       <div className="flex-1 flex relative max-w-[1560px] w-full mx-auto">
         {/* Left Roadmap Sidebar */}
         <aside
+          ref={sidebarRef}
           className={`${
             sidebarOpen ? "fixed inset-y-16 left-0 z-30 block shadow-2xl" : "hidden"
-          } lg:static lg:block w-76 shrink-0 bg-[#f7f7f2] border-r border-[#d9d9d4] overflow-y-auto`}
+          } lg:sticky lg:top-16 lg:self-start lg:h-[calc(100vh-4rem)] lg:block w-76 shrink-0 bg-[#f7f7f2] border-r border-[#d9d9d4] overflow-y-auto`}
         >
           <div className="p-4">
             <div className="flex items-center justify-between mb-2.5 px-1">
@@ -445,6 +537,7 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                 const isStubModule = mod.lessons.some(
                   (l) => !l.contentMarkdown.trim()
                 );
+                const moduleDone = mod.lessons.filter((l) => l.completed).length;
                 return (
                 <div key={mod.id}>
                   <div className="text-xs font-extrabold text-[#0e0e0e] mb-2 px-1 flex items-start justify-between gap-2">
@@ -456,9 +549,20 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                         {mod.title}
                       </span>
                     </div>
-                    {isStubModule && (
+                    {isStubModule && studioMode ? (
                       <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 bg-[#f1ecfa] border border-[#c4b0f0] text-[#0e0e0e] shrink-0">
                         Outline
+                      </span>
+                    ) : (
+                      <span
+                        className={`font-mono text-[10px] shrink-0 mt-0.5 ${
+                          moduleDone === mod.lessons.length && mod.lessons.length > 0
+                            ? "text-[#0e0e0e] font-bold"
+                            : "text-[#595954]"
+                        }`}
+                        aria-label={`${moduleDone} of ${mod.lessons.length} lessons done`}
+                      >
+                        {moduleDone}/{mod.lessons.length}
                       </span>
                     )}
                   </div>
@@ -472,6 +576,8 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                         >
                           <button
                             type="button"
+                            data-lesson-id={lesson.id}
+                            aria-current={isActive ? "true" : undefined}
                             onClick={() => selectLesson(lesson.id)}
                             className={`w-full text-left px-3 py-3 text-sm flex items-start gap-2.5 transition-colors ${
                               isActive
@@ -540,8 +646,11 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                 <div className="flex flex-wrap items-center gap-2.5 mb-2">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#595954]">
                     {activeLesson.moduleTitle}
+                    {partNumber > 0 && activeModule && (
+                      <> · Part {partNumber} of {activeModule.lessons.length}</>
+                    )}
                   </span>
-                  <StatusPill status={activeLesson.videoStatus} />
+                  {studioMode && <StatusPill status={activeLesson.videoStatus} />}
                 </div>
                 <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0e0e0e] leading-tight">
                   {activeLesson.title}
@@ -586,6 +695,10 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                     key={activeLesson.videoUrl}
                     src={activeLesson.videoUrl}
                     controls
+                    playsInline
+                    preload="metadata"
+                    autoPlay={autoStart}
+                    onEnded={handleVideoEnded}
                     className="w-full aspect-video bg-[#0e0e0e]"
                   >
                     {activeLesson.subtitleUrl && (
@@ -599,6 +712,17 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                     )}
                   </video>
                 )
+              ) : !studioMode ? (
+                <div className="aspect-video px-6 text-center text-[#f5f5f0] flex flex-col items-center justify-center gap-3">
+                  <Video className="w-8 h-8 text-[#e3ee32]" aria-hidden />
+                  <h3 className="text-lg font-extrabold tracking-tight">
+                    Video coming soon
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#a6a69e] max-w-md">
+                    The video for this lesson is still in production. You can
+                    read the lesson guide below in the meantime.
+                  </p>
+                </div>
               ) : activeLesson.videoStatus === "processing" ||
                 activeLesson.videoStatus === "queued" ? (
                 <div className="px-6 py-14 text-center text-[#f5f5f0] flex flex-col items-center justify-center gap-3">
@@ -654,14 +778,46 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
               )}
             </section>
 
+            {activeLesson.videoUrl && !ytEmbed && (
+              <div className="-mt-4 flex flex-wrap items-center justify-between gap-3 border border-t-0 border-[#d9d9d4] bg-[#f7f7f2] px-4 py-2.5">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0e0e0e] cursor-pointer select-none min-h-[32px]">
+                  <input
+                    type="checkbox"
+                    checked={autoplayNext}
+                    onChange={(e) => setAutoplayNext(e.target.checked)}
+                    className="w-4 h-4 accent-[#0e0e0e]"
+                  />
+                  Auto-play next part
+                </label>
+                {nextLesson ? (
+                  <button
+                    type="button"
+                    onClick={() => selectLesson(nextLesson.id)}
+                    className="text-xs text-[#595954] hover:text-[#0e0e0e] text-right min-h-[32px]"
+                  >
+                    Up next{nextIsNewClass ? " · new class" : ""}:{" "}
+                    <span className="font-semibold text-[#0e0e0e]">
+                      {nextIsNewClass ? `${nextLesson.moduleTitle} · ` : ""}
+                      {nextLesson.title}
+                    </span>
+                  </button>
+                ) : (
+                  <span className="text-xs font-semibold text-[#0e0e0e]">
+                    Last lesson of the course
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Architectural 3-Tab Panel */}
             <div className="border border-[#d9d9d4] bg-[#ffffff]">
+              {visibleTabs.length > 1 && (
               <div className="flex flex-wrap items-center border-b border-[#d9d9d4] bg-[#f7f7f2]">
                 <button
                   type="button"
                   onClick={() => setActiveTab("lesson")}
                   className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
-                    activeTab === "lesson"
+                    currentTab === "lesson"
                       ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
                       : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
                   }`}
@@ -669,11 +825,12 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                   <BookOpen className="w-3.5 h-3.5" /> 01 / Lesson Guide
                 </button>
 
+                {tabs[1].show && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("quiz")}
                   className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
-                    activeTab === "quiz"
+                    currentTab === "quiz"
                       ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
                       : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
                   }`}
@@ -685,24 +842,28 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                     </span>
                   )}
                 </button>
+                )}
 
+                {studioMode && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("tools")}
                   className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
-                    activeTab === "tools"
+                    currentTab === "tools"
                       ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
                       : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> 03 / Video Script
                 </button>
+                )}
 
+                {studioMode && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("qa")}
                   className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
-                    activeTab === "qa"
+                    currentTab === "qa"
                       ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
                       : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
                   }`}
@@ -714,13 +875,19 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                     </span>
                   )}
                 </button>
+                )}
               </div>
+              )}
 
               <div className="p-6 sm:p-8">
                 {/* TAB 1: LESSON GUIDE */}
-                {activeTab === "lesson" && (
+                {currentTab === "lesson" && (
                   <div className="space-y-8">
-                    {!activeLesson.contentMarkdown.trim() ? (
+                    {!activeLesson.contentMarkdown.trim() && !studioMode ? (
+                      <p className="text-sm text-[#595954]">
+                        The written guide for this lesson is being prepared.
+                      </p>
+                    ) : !activeLesson.contentMarkdown.trim() ? (
                       <div className="p-8 bg-[#f7f7f2] border border-[#0e0e0e] text-center space-y-4">
                         <div className="font-mono text-xs uppercase tracking-widest text-[#595954]">
                           STAGE 2 · MODULE GENERATOR
@@ -880,7 +1047,7 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                 )}
 
                 {/* TAB 2: QUICK QUIZ */}
-                {activeTab === "quiz" && (
+                {currentTab === "quiz" && (
                   <div className="space-y-7">
                     {activeLesson.quiz.length === 0 ? (
                       <p className="text-sm text-[#595954]">
@@ -954,7 +1121,7 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                 )}
 
                 {/* TAB 3: VIDEO SCRIPT & UPLOAD */}
-                {activeTab === "tools" && (
+                {currentTab === "tools" && (
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -1084,7 +1251,7 @@ export function CoursePlayer({ initialCourse }: CoursePlayerProps) {
                 )}
 
                 {/* TAB 4: INSTITUTIONAL QA, ACCESSIBILITY & SME SIGN-OFF */}
-                {activeTab === "qa" && (
+                {currentTab === "qa" && (
                   <InstitutionalCompliancePanel
                     lesson={activeLesson}
                     onReviewSaved={(smeReview: SmeReview) =>

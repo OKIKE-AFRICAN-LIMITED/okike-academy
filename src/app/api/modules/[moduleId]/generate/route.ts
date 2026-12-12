@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import {
   getCourseById,
@@ -10,6 +11,8 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ moduleId: string }> }
 ) {
+  const auth = await requireStaffApi();
+  if (auth instanceof NextResponse) return auth;
   try {
     const { moduleId } = await context.params;
     const body = await request.json().catch(() => ({}));
@@ -35,7 +38,7 @@ export async function POST(
       await populateModuleLessons(slice, generated, autoQueueVideos);
     }
 
-    const updatedCourse = await getCourseById(ctx.courseId);
+    const updatedCourse = await getCourseById(ctx.courseId, auth.id);
     return NextResponse.json({
       ok: true,
       course: updatedCourse,

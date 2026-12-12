@@ -118,7 +118,8 @@ await db.execute({
     "Cybersecurity",
     "Learn cybersecurity from the ground up with Chizitaram and Chukwuofor: core principles, risk, threat actors, malware, social engineering, networking and IP addressing.",
     "Beginner",
-    2,
+    // Real running time of all clips, in hours
+    course.classes.flatMap((c) => c.segments).reduce((sum, s) => sum + (s.durationSec || 30), 0) / 3600,
     new Date().toISOString(),
   ],
 });

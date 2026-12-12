@@ -35,7 +35,20 @@ export default function VideoStudioPage() {
   }
 
   useEffect(() => {
-    loadJobs();
+    // Initial load; state is only set in the async callbacks.
+    let cancelled = false;
+    fetch("/api/worker/jobs", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { jobs: [] }))
+      .then((data) => {
+        if (!cancelled) setJobs(data.jobs || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const hasActive = jobs.some(

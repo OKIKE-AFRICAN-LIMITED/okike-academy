@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { getLessonById, updateLesson } from "@/lib/db";
 import type { SmeReview } from "@/lib/types";
@@ -6,6 +7,8 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ lessonId: string }> }
 ) {
+  const auth = await requireStaffApi();
+  if (auth instanceof NextResponse) return auth;
   try {
     const { lessonId } = await context.params;
     const lesson = await getLessonById(lessonId);
@@ -14,7 +17,8 @@ export async function POST(
     }
 
     const body = await request.json();
-    const reviewerName = String(body.reviewerName || "").trim();
+    // Default to the signed-in reviewer instead of trusting free text.
+    const reviewerName = String(body.reviewerName || auth.name || "").trim();
     if (!reviewerName) {
       return NextResponse.json(
         { error: "Reviewer name is required for institutional sign-off." },

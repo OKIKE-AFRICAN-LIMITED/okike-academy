@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import {
   generateRoadmapOutlineWithAI,
@@ -6,6 +7,8 @@ import {
 import { saveCourseRoadmap } from "@/lib/db";
 
 export async function POST(request: Request) {
+  const auth = await requireStaffApi();
+  if (auth instanceof NextResponse) return auth;
   try {
     const body = await request.json();
     const topic = String(body.topic || "").trim();
