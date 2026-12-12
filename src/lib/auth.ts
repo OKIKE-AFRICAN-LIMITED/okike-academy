@@ -14,6 +14,7 @@ export interface CurrentUser {
   roles: AppRole[];
   /** Admins and instructors can open the Studio and change courses. */
   isStaff: boolean;
+  isAdmin: boolean;
 }
 
 /**
@@ -37,6 +38,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       .maybeSingle(),
   ]);
 
+  if (rolesRes.error) {
+    console.error("user_roles lookup failed:", rolesRes.error.message);
+  }
   if (profileRes.data?.is_suspended) return null;
 
   const roles = (rolesRes.data ?? []).map((r) => r.role as AppRole);
@@ -53,6 +57,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     avatarUrl: profileRes.data?.avatar_url || meta.avatar_url || null,
     roles,
     isStaff: roles.includes("admin") || roles.includes("instructor"),
+    isAdmin: roles.includes("admin"),
   };
 });
 
@@ -66,7 +71,14 @@ export async function requireUserPage(nextPath: string): Promise<CurrentUser> {
 /** For Studio pages: admins and instructors only. */
 export async function requireStaffPage(nextPath: string): Promise<CurrentUser> {
   const user = await requireUserPage(nextPath);
-  if (!user.isStaff) redirect("/?denied=studio");
+  if (!user.isStaff) redirect("/dashboard");
+  return user;
+}
+
+/** For the admin dashboard: admins only. */
+export async function requireAdminPage(nextPath: string): Promise<CurrentUser> {
+  const user = await requireUserPage(nextPath);
+  if (!user.isAdmin) redirect(user.isStaff ? "/instructor" : "/dashboard");
   return user;
 }
 

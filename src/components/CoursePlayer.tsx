@@ -65,7 +65,7 @@ function StatusPill({ status }: { status: VideoStatus }) {
       label: "Video Ready",
     },
     processing: {
-      cls: "bg-[#f1ecfa] text-[#0e0e0e] border-[#c4b0f0]",
+      cls: "bg-[#f4f4ef] text-[#0e0e0e] border-[#e7e7e1]",
       label: "Rendering Video...",
     },
     queued: {
@@ -77,14 +77,14 @@ function StatusPill({ status }: { status: VideoStatus }) {
       label: "Retry Video",
     },
     pending: {
-      cls: "bg-[#f7f7f2] text-[#595954] border-[#d9d9d4]",
+      cls: "bg-[#f7f7f2] text-[#595954] border-[#e7e7e1]",
       label: "No Video Yet",
     },
   };
   const item = map[status];
   return (
     <span
-      className={`font-mono text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full border ${item.cls}`}
+      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${item.cls}`}
     >
       {item.label}
     </span>
@@ -434,12 +434,12 @@ export function CoursePlayer({
   return (
     <div className="flex-1 flex flex-col bg-[#ffffff]">
       {/* Architectural Course Sub-Header */}
-      <div className="bg-[#f7f7f2] border-b border-[#d9d9d4] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white border-b border-[#e7e7e1] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="lg:hidden p-2 border border-[#d9d9d4] bg-[#ffffff] text-[#0e0e0e]"
+            className="lg:hidden p-2 border border-[#e7e7e1] bg-[#ffffff] text-[#0e0e0e] rounded-lg"
             aria-label="Toggle Course Roadmap"
           >
             {sidebarOpen ? (
@@ -449,10 +449,10 @@ export function CoursePlayer({
             )}
           </button>
           <div className="min-w-0">
-            <h1 className="font-extrabold tracking-[-0.02em] text-[#0e0e0e] truncate text-base sm:text-lg">
+            <h1 className="font-bold tracking-[-0.02em] text-[#0e0e0e] truncate text-base sm:text-lg">
               {course.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#595954]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#595954]">
               <span>{course.level}</span>
               <span>/</span>
               <span>
@@ -473,7 +473,7 @@ export function CoursePlayer({
         {!studioMode ? (
           <Link
             href="/"
-            className="text-xs font-semibold h-10 px-3.5 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5"
+            className="text-sm font-semibold h-9 px-3.5 rounded-lg border border-[#d9d9d3] hover:border-[#0e0e0e] bg-white text-[#0e0e0e] inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden />
             All courses
@@ -485,7 +485,7 @@ export function CoursePlayer({
               type="button"
               disabled={queueingAll}
               onClick={handleQueueAllCourseVideos}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 text-[#0e0e0e] border border-[#0e0e0e] text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 text-[#0e0e0e] border border-[#e7e7e1] text-xs font-bold transition-colors rounded-lg"
             >
               {queueingAll ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -497,7 +497,7 @@ export function CoursePlayer({
           )}
           <Link
             href="/video-studio"
-            className="text-xs font-semibold px-3.5 py-2 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5"
+            className="text-xs font-semibold px-3.5 py-2 border border-[#e7e7e1] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5 rounded-lg"
           >
             <Film className="w-3.5 h-3.5" />
             Video Queue
@@ -513,11 +513,11 @@ export function CoursePlayer({
           ref={sidebarRef}
           className={`${
             sidebarOpen ? "fixed inset-y-16 left-0 z-30 block shadow-2xl" : "hidden"
-          } lg:sticky lg:top-16 lg:self-start lg:h-[calc(100vh-4rem)] lg:block w-76 shrink-0 bg-[#f7f7f2] border-r border-[#d9d9d4] overflow-y-auto`}
+          } lg:sticky lg:top-16 lg:self-start lg:h-[calc(100vh-4rem)] lg:block w-80 shrink-0 bg-[#fafaf7] border-r border-[#e7e7e1] overflow-y-auto`}
         >
           <div className="p-4">
             <div className="flex items-center justify-between mb-2.5 px-1">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#595954]">
+              <span className="text-[11px] font-bold text-[#595954]">
                 Course Roadmap
               </span>
               <span className="font-mono text-[11px] font-bold text-[#0e0e0e]">
@@ -525,9 +525,9 @@ export function CoursePlayer({
               </span>
             </div>
 
-            <div className="w-full h-1.5 bg-[#e6e6e0] overflow-hidden mb-5">
+            <div className="w-full h-2 rounded-full bg-[#e6e6e0] overflow-hidden mb-5">
               <div
-                className="h-full bg-[#0e0e0e] transition-all"
+                className="h-full rounded-full bg-[#0e0e0e] transition-all"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -540,22 +540,22 @@ export function CoursePlayer({
                 const moduleDone = mod.lessons.filter((l) => l.completed).length;
                 return (
                 <div key={mod.id}>
-                  <div className="text-xs font-extrabold text-[#0e0e0e] mb-2 px-1 flex items-start justify-between gap-2">
+                  <div className="text-xs font-bold text-[#0e0e0e] mb-2 px-1 flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2">
                       <span className="font-mono text-[11px] text-[#595954] mt-0.5 shrink-0">
                         {String(mIdx + 1).padStart(2, "0")}
                       </span>
-                      <span className="leading-snug uppercase tracking-tight">
+                      <span className="leading-snug tracking-[-0.01em] text-[13px]">
                         {mod.title}
                       </span>
                     </div>
                     {isStubModule && studioMode ? (
-                      <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 bg-[#f1ecfa] border border-[#c4b0f0] text-[#0e0e0e] shrink-0">
+                      <span className="text-[11px] px-1.5 py-0.5 bg-[#f4f4ef] border border-[#e7e7e1] text-[#0e0e0e] shrink-0 rounded-lg">
                         Outline
                       </span>
                     ) : (
                       <span
-                        className={`font-mono text-[10px] shrink-0 mt-0.5 ${
+                        className={`font-mono text-[11px] shrink-0 mt-0.5 ${
                           moduleDone === mod.lessons.length && mod.lessons.length > 0
                             ? "text-[#0e0e0e] font-bold"
                             : "text-[#595954]"
@@ -566,23 +566,20 @@ export function CoursePlayer({
                       </span>
                     )}
                   </div>
-                  <ul className="border-t border-[#d9d9d4]">
+                  <ul className="space-y-1">
                     {mod.lessons.map((lesson) => {
                       const isActive = lesson.id === activeLesson.id;
                       return (
-                        <li
-                          key={lesson.id}
-                          className="border-b border-[#d9d9d4]"
-                        >
+                        <li key={lesson.id}>
                           <button
                             type="button"
                             data-lesson-id={lesson.id}
                             aria-current={isActive ? "true" : undefined}
                             onClick={() => selectLesson(lesson.id)}
-                            className={`w-full text-left px-3 py-3 text-sm flex items-start gap-2.5 transition-colors ${
+                            className={`w-full text-left px-3 py-2.5 rounded-lg text-sm flex items-start gap-2.5 transition-colors ${
                               isActive
                                 ? "bg-[#0e0e0e] text-[#ffffff] font-semibold"
-                                : "bg-[#ffffff] text-[#0e0e0e] hover:bg-[#f1ecfa]"
+                                : "bg-transparent text-[#0e0e0e] hover:bg-white"
                             }`}
                           >
                             <span className="mt-0.5 shrink-0">
@@ -641,10 +638,10 @@ export function CoursePlayer({
         <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 bg-[#ffffff]">
           <div className="max-w-4xl mx-auto space-y-7">
             {/* Lesson Header */}
-            <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#d9d9d4]">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#595954]">
+                  <span className="text-[11px] font-semibold text-[#595954]">
                     {activeLesson.moduleTitle}
                     {partNumber > 0 && activeModule && (
                       <> · Part {partNumber} of {activeModule.lessons.length}</>
@@ -652,17 +649,17 @@ export function CoursePlayer({
                   </span>
                   {studioMode && <StatusPill status={activeLesson.videoStatus} />}
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0e0e0e] leading-tight">
+                <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0e0e0e] leading-tight">
                   {activeLesson.title}
                 </h2>
               </div>
 
-              <div className="flex items-center border border-[#0e0e0e] divide-x divide-[#0e0e0e]">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={!prevLesson}
                   onClick={() => prevLesson && selectLesson(prevLesson.id)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold bg-[#ffffff] hover:bg-[#f7f7f2] disabled:opacity-35 text-[#0e0e0e]"
+                  className="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg text-sm font-semibold border border-[#d9d9d3] bg-white hover:border-[#0e0e0e] disabled:opacity-35 text-[#0e0e0e]"
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
                 </button>
@@ -670,7 +667,7 @@ export function CoursePlayer({
                   type="button"
                   disabled={!nextLesson}
                   onClick={() => nextLesson && selectLesson(nextLesson.id)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold bg-[#e3ee32] hover:bg-[#d8e324] disabled:bg-[#f7f7f2] disabled:text-[#80807a] text-[#0e0e0e]"
+                  className="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg text-sm font-semibold bg-[#e3ee32] hover:bg-[#d8e324] disabled:bg-[#f7f7f2] disabled:text-[#80807a] text-[#0e0e0e]"
                 >
                   Next <ChevronRight className="w-4 h-4" />
                 </button>
@@ -678,7 +675,7 @@ export function CoursePlayer({
             </div>
 
             {/* Clean 16:9 Video Frame */}
-            <section className="overflow-hidden bg-[#0e0e0e] border border-[#0e0e0e]">
+            <section className="overflow-hidden rounded-xl bg-[#0e0e0e]">
               {activeLesson.videoUrl ? (
                 ytEmbed ? (
                   <div className="aspect-video w-full">
@@ -715,7 +712,7 @@ export function CoursePlayer({
               ) : !studioMode ? (
                 <div className="aspect-video px-6 text-center text-[#f5f5f0] flex flex-col items-center justify-center gap-3">
                   <Video className="w-8 h-8 text-[#e3ee32]" aria-hidden />
-                  <h3 className="text-lg font-extrabold tracking-tight">
+                  <h3 className="text-lg font-bold">
                     Video coming soon
                   </h3>
                   <p className="text-xs sm:text-sm text-[#a6a69e] max-w-md">
@@ -726,10 +723,10 @@ export function CoursePlayer({
               ) : activeLesson.videoStatus === "processing" ||
                 activeLesson.videoStatus === "queued" ? (
                 <div className="px-6 py-14 text-center text-[#f5f5f0] flex flex-col items-center justify-center gap-3">
-                  <div className="w-12 h-12 bg-[#1c1c1a] border border-[#e3ee32] flex items-center justify-center">
+                  <div className="w-12 h-12 bg-[#1c1c1a] border border-[#e3ee32] flex items-center justify-center rounded-lg">
                     <Loader2 className="w-6 h-6 text-[#e3ee32] animate-spin" />
                   </div>
-                  <h3 className="text-lg font-extrabold tracking-tight">
+                  <h3 className="text-lg font-bold">
                     {activeLesson.videoStatus === "processing"
                       ? "Rendering Your Lesson Video..."
                       : "Waiting in Cloud Video Queue..."}
@@ -742,10 +739,10 @@ export function CoursePlayer({
                 </div>
               ) : (
                 <div className="px-6 py-12 text-center text-[#f5f5f0] flex flex-col items-center justify-center gap-3">
-                  <div className="w-12 h-12 bg-[#1c1c1a] border border-[#595954] flex items-center justify-center">
+                  <div className="w-12 h-12 bg-[#1c1c1a] border border-[#595954] flex items-center justify-center rounded-lg">
                     <Video className="w-6 h-6 text-[#e3ee32]" />
                   </div>
-                  <h3 className="text-lg font-extrabold tracking-tight">
+                  <h3 className="text-lg font-bold">
                     Generate Video for This Lesson
                   </h3>
                   <p className="text-xs sm:text-sm text-[#a6a69e] max-w-md">
@@ -769,7 +766,7 @@ export function CoursePlayer({
                     <button
                       type="button"
                       onClick={() => setActiveTab("tools")}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1c1c1a] hover:bg-[#2a2a27] border border-[#595954] text-[#f5f5f0] text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1c1c1a] hover:bg-[#2a2a27] border border-[#595954] text-[#f5f5f0] text-xs font-semibold rounded-lg"
                     >
                       <Upload className="w-3.5 h-3.5" /> Upload Own MP4
                     </button>
@@ -779,7 +776,7 @@ export function CoursePlayer({
             </section>
 
             {activeLesson.videoUrl && !ytEmbed && (
-              <div className="-mt-4 flex flex-wrap items-center justify-between gap-3 border border-t-0 border-[#d9d9d4] bg-[#f7f7f2] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f4f4ef] px-4 py-2.5">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0e0e0e] cursor-pointer select-none min-h-[32px]">
                   <input
                     type="checkbox"
@@ -810,34 +807,34 @@ export function CoursePlayer({
             )}
 
             {/* Architectural 3-Tab Panel */}
-            <div className="border border-[#d9d9d4] bg-[#ffffff]">
+            <div className="rounded-xl border border-[#e7e7e1] bg-white overflow-hidden">
               {visibleTabs.length > 1 && (
-              <div className="flex flex-wrap items-center border-b border-[#d9d9d4] bg-[#f7f7f2]">
+              <div className="flex flex-wrap items-center gap-1 p-2 border-b border-[#f0f0ea] bg-[#fafaf7]">
                 <button
                   type="button"
                   onClick={() => setActiveTab("lesson")}
-                  className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     currentTab === "lesson"
-                      ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
-                      : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
+                      ? "bg-[#0e0e0e] text-white"
+                      : "text-[#595954] hover:text-[#0e0e0e] hover:bg-white"
                   }`}
                 >
-                  <BookOpen className="w-3.5 h-3.5" /> 01 / Lesson Guide
+                  <BookOpen className="w-3.5 h-3.5" /> Lesson guide
                 </button>
 
                 {tabs[1].show && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("quiz")}
-                  className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     currentTab === "quiz"
-                      ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
-                      : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
+                      ? "bg-[#0e0e0e] text-white"
+                      : "text-[#595954] hover:text-[#0e0e0e] hover:bg-white"
                   }`}
                 >
-                  <HelpCircle className="w-3.5 h-3.5" /> 02 / Quick Quiz
+                  <HelpCircle className="w-3.5 h-3.5" /> Quiz
                   {activeLesson.quiz.length > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#f1ecfa] border border-[#c4b0f0] text-[#0e0e0e] text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded-md bg-[#f4f4ef] border border-[#e7e7e1] text-[#0e0e0e] text-[11px]">
                       {activeLesson.quiz.length}
                     </span>
                   )}
@@ -848,13 +845,13 @@ export function CoursePlayer({
                 <button
                   type="button"
                   onClick={() => setActiveTab("tools")}
-                  className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     currentTab === "tools"
-                      ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
-                      : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
+                      ? "bg-[#0e0e0e] text-white"
+                      : "text-[#595954] hover:text-[#0e0e0e] hover:bg-white"
                   }`}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" /> 03 / Video Script
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Video script
                 </button>
                 )}
 
@@ -862,15 +859,15 @@ export function CoursePlayer({
                 <button
                   type="button"
                   onClick={() => setActiveTab("qa")}
-                  className={`inline-flex items-center gap-2 px-5 py-3.5 text-xs font-mono uppercase tracking-wider font-bold border-b-2 transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     currentTab === "qa"
-                      ? "border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e]"
-                      : "border-transparent text-[#595954] hover:text-[#0e0e0e]"
+                      ? "bg-[#0e0e0e] text-white"
+                      : "text-[#595954] hover:text-[#0e0e0e] hover:bg-white"
                   }`}
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" /> 04 / QA &amp; Governance
+                  <ShieldCheck className="w-3.5 h-3.5" /> QA &amp; review
                   {activeLesson.smeReview?.approved && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#e3ee32] border border-[#0e0e0e] text-[#0e0e0e] text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded-md bg-[#e3ee32] border border-[#e7e7e1] text-[#0e0e0e] text-[11px]">
                       ✓
                     </span>
                   )}
@@ -888,11 +885,11 @@ export function CoursePlayer({
                         The written guide for this lesson is being prepared.
                       </p>
                     ) : !activeLesson.contentMarkdown.trim() ? (
-                      <div className="p-8 bg-[#f7f7f2] border border-[#0e0e0e] text-center space-y-4">
-                        <div className="font-mono text-xs uppercase tracking-widest text-[#595954]">
+                      <div className="p-8 bg-[#f7f7f2] border border-[#e7e7e1] text-center space-y-4 rounded-lg">
+                        <div className="text-xs text-[#595954]">
                           STAGE 2 · MODULE GENERATOR
                         </div>
-                        <h3 className="text-xl font-extrabold text-[#0e0e0e]">
+                        <h3 className="text-xl font-bold text-[#0e0e0e]">
                           Generate Lessons &amp; Video Scripts for This Module
                         </h3>
                         <p className="text-sm text-[#595954] max-w-lg mx-auto">
@@ -906,7 +903,7 @@ export function CoursePlayer({
                           Cloudinary).
                         </p>
                         {moduleGenError && (
-                          <div className="p-3 bg-[#fff5f5] border border-[#b31f1f] text-[#b31f1f] text-xs font-semibold max-w-md mx-auto">
+                          <div className="p-3 bg-[#fff5f5] border border-[#b31f1f] text-[#b31f1f] text-xs font-semibold max-w-md mx-auto rounded-lg">
                             {moduleGenError}
                           </div>
                         )}
@@ -917,7 +914,7 @@ export function CoursePlayer({
                             onClick={() =>
                               handleGenerateModule(activeLesson.moduleId, true)
                             }
-                            className="inline-flex items-center gap-2 px-6 py-3 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 border border-[#0e0e0e] text-[#0e0e0e] font-bold text-sm"
+                            className="inline-flex items-center gap-2 px-6 py-3 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 border border-[#e7e7e1] text-[#0e0e0e] font-bold text-sm rounded-lg"
                           >
                             {generatingModuleId === activeLesson.moduleId ? (
                               <>
@@ -937,7 +934,7 @@ export function CoursePlayer({
                             onClick={() =>
                               handleGenerateModule(activeLesson.moduleId, false)
                             }
-                            className="inline-flex items-center gap-2 px-4 py-3 bg-[#ffffff] hover:bg-[#f1ecfa] border border-[#d9d9d4] text-[#0e0e0e] font-semibold text-xs"
+                            className="inline-flex items-center gap-2 px-4 py-3 bg-[#ffffff] hover:bg-[#f4f4ef] border border-[#e7e7e1] text-[#0e0e0e] font-semibold text-xs rounded-lg"
                           >
                             Generate Text Only (Queue Videos Later)
                           </button>
@@ -953,9 +950,9 @@ export function CoursePlayer({
 
                     {/* Try It Yourself Code Sandbox */}
                     {activeLesson.codeExample && (
-                      <section className="border border-[#d9d9d4] bg-[#f7f7f2] p-4 sm:p-5">
+                      <section className="border border-[#e7e7e1] bg-[#f7f7f2] p-4 sm:p-5 rounded-lg">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                          <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-[#0e0e0e] flex items-center gap-2">
+                          <h3 className="text-xs font-bold text-[#0e0e0e] flex items-center gap-2">
                             <Code2 className="w-4 h-4" />
                             Try It Yourself ({activeLesson.codeLanguage || "code"})
                           </h3>
@@ -964,7 +961,7 @@ export function CoursePlayer({
                               <button
                                 type="button"
                                 onClick={() => setShowLivePreview((v) => !v)}
-                                className="text-xs font-bold px-3 py-1.5 bg-[#e3ee32] border border-[#0e0e0e] text-[#0e0e0e]"
+                                className="text-xs font-bold px-3 py-1.5 bg-[#e3ee32] border border-[#e7e7e1] text-[#0e0e0e] rounded-lg"
                               >
                                 {showLivePreview ? "Hide Preview" : "Live Preview"}
                               </button>
@@ -976,7 +973,7 @@ export function CoursePlayer({
                                 setCopiedCode(true);
                                 setTimeout(() => setCopiedCode(false), 1800);
                               }}
-                              className="text-xs font-semibold px-3 py-1.5 bg-[#ffffff] border border-[#d9d9d4] hover:border-[#0e0e0e] text-[#0e0e0e] inline-flex items-center gap-1"
+                              className="text-xs font-semibold px-3 py-1.5 bg-[#ffffff] border border-[#e7e7e1] hover:border-[#0e0e0e] text-[#0e0e0e] inline-flex items-center gap-1 rounded-lg"
                             >
                               {copiedCode ? (
                                 <>
@@ -1008,14 +1005,14 @@ export function CoursePlayer({
                             }
                             spellCheck={false}
                             rows={10}
-                            className="w-full font-mono text-xs sm:text-sm p-4 bg-[#0e0e0e] text-[#f5f5f0] border border-[#0e0e0e] focus:outline-none"
+                            className="w-full font-mono text-xs sm:text-sm p-4 bg-[#0e0e0e] text-[#f5f5f0] border border-[#e7e7e1] focus:outline-none rounded-lg"
                           />
                           {isHtmlPreviewable && showLivePreview && (
                             <iframe
                               title="Live HTML Preview"
                               sandbox="allow-scripts"
                               srcDoc={currentCode}
-                              className="w-full min-h-[240px] bg-[#ffffff] border border-[#d9d9d4]"
+                              className="w-full min-h-[240px] bg-[#ffffff] border border-[#e7e7e1] rounded-lg"
                             />
                           )}
                         </div>
@@ -1024,8 +1021,8 @@ export function CoursePlayer({
 
                     {/* Key Takeaways */}
                     {activeLesson.keyTakeaways.length > 0 && (
-                      <section className="bg-[#f1ecfa] border border-[#c4b0f0] p-5">
-                        <div className="font-mono text-xs uppercase tracking-widest font-bold text-[#0e0e0e] mb-3">
+                      <section className="bg-[#f4f4ef] border border-[#e7e7e1] p-5 rounded-lg">
+                        <div className="text-xs font-bold text-[#0e0e0e] mb-3">
                           Key Takeaways
                         </div>
                         <ul className="space-y-2.5">
@@ -1034,7 +1031,7 @@ export function CoursePlayer({
                               key={idx}
                               className="flex items-start gap-2.5 text-sm text-[#0e0e0e]"
                             >
-                              <span className="font-mono text-xs font-bold bg-[#e3ee32] border border-[#0e0e0e] px-1.5 py-0.5 shrink-0">
+                              <span className="font-mono text-xs font-bold bg-[#e3ee32] border border-[#e7e7e1] px-1.5 py-0.5 shrink-0 rounded-lg">
                                 0{idx + 1}
                               </span>
                               <span>{point}</span>
@@ -1092,7 +1089,7 @@ export function CoursePlayer({
                                         },
                                       }))
                                     }
-                                    className={`text-left px-4 py-3 border text-sm transition-colors ${btnClass}`}
+                                    className={`text-left px-4 py-3 border text-sm transition-colors rounded-lg ${btnClass}`}
                                   >
                                     {opt}
                                   </button>
@@ -1101,10 +1098,10 @@ export function CoursePlayer({
                             </div>
                             {answered && (
                               <p
-                                className={`text-xs p-3.5 border ${
+                                className={`text-xs p-3.5 border rounded-lg ${
                                   isCorrect
                                     ? "bg-[#f7f7f2] text-[#0e0e0e] border-[#0e0e0e]"
-                                    : "bg-[#f1ecfa] text-[#0e0e0e] border-[#c4b0f0]"
+                                    : "bg-[#f4f4ef] text-[#0e0e0e] border-[#e7e7e1]"
                                 }`}
                               >
                                 <strong>
@@ -1138,7 +1135,7 @@ export function CoursePlayer({
                         <button
                           type="button"
                           onClick={() => handleDownloadStoryboard(activeLesson)}
-                          className="text-xs font-semibold px-3 py-2 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5"
+                          className="text-xs font-semibold px-3 py-2 border border-[#e7e7e1] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] inline-flex items-center gap-1.5 rounded-lg"
                         >
                           <Download className="w-3.5 h-3.5" /> Export JSON
                         </button>
@@ -1146,18 +1143,18 @@ export function CoursePlayer({
                           type="button"
                           disabled={queueing}
                           onClick={() => handleQueueVideo(activeLesson)}
-                          className="text-xs font-bold px-3.5 py-2 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#0e0e0e] text-[#0e0e0e] inline-flex items-center gap-1.5"
+                          className="text-xs font-bold px-3.5 py-2 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#e7e7e1] text-[#0e0e0e] inline-flex items-center gap-1.5 rounded-lg"
                         >
                           <Sparkles className="w-3.5 h-3.5" /> Re-Generate Video
                         </button>
                       </div>
                     </div>
 
-                    <div className="border-t border-[#d9d9d4]">
+                    <div className="border-t border-[#e7e7e1]">
                       {activeLesson.videoStoryboard.map((scene) => (
                         <div
                           key={scene.sceneNumber}
-                          className="p-4 border-b border-[#d9d9d4] bg-[#f7f7f2] text-xs space-y-1.5"
+                          className="p-4 border-b border-[#e7e7e1] bg-[#f7f7f2] text-xs space-y-1.5"
                         >
                           <div className="flex items-center justify-between font-mono font-bold text-[#0e0e0e]">
                             <span>
@@ -1165,7 +1162,7 @@ export function CoursePlayer({
                               {scene.heading || "Scene"}
                             </span>
                             {scene.template && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#f1ecfa] border border-[#c4b0f0] text-[#0e0e0e] text-[10px] uppercase">
+                              <span className="px-2 py-0.5 rounded-md bg-[#f4f4ef] border border-[#e7e7e1] text-[#0e0e0e] text-[11px]">
                                 {scene.template.replace("_", " ")}
                               </span>
                             )}
@@ -1178,7 +1175,7 @@ export function CoursePlayer({
                               {scene.bullets.map((b, i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-0.5 rounded-full bg-[#ffffff] border border-[#d9d9d4] text-[#595954] text-[11px]"
+                                  className="px-2 py-0.5 rounded-md bg-[#ffffff] border border-[#e7e7e1] text-[#595954] text-[11px]"
                                 >
                                   {b}
                                 </span>
@@ -1192,9 +1189,9 @@ export function CoursePlayer({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <form
                         onSubmit={(e) => handleFileUpload(activeLesson, e)}
-                        className="space-y-3 p-4 bg-[#f7f7f2] border border-[#d9d9d4]"
+                        className="space-y-3 p-4 bg-[#f7f7f2] border border-[#e7e7e1] rounded-lg"
                       >
-                        <div className="font-mono text-xs uppercase font-bold text-[#0e0e0e]">
+                        <div className="text-xs font-bold text-[#0e0e0e]">
                           Upload Custom Video (.mp4)
                         </div>
                         <input
@@ -1219,8 +1216,8 @@ export function CoursePlayer({
                         </button>
                       </form>
 
-                      <div className="space-y-3 p-4 bg-[#f7f7f2] border border-[#d9d9d4]">
-                        <div className="font-mono text-xs uppercase font-bold text-[#0e0e0e]">
+                      <div className="space-y-3 p-4 bg-[#f7f7f2] border border-[#e7e7e1] rounded-lg">
+                        <div className="text-xs font-bold text-[#0e0e0e]">
                           Attach YouTube or Video URL
                         </div>
                         <input
@@ -1228,7 +1225,7 @@ export function CoursePlayer({
                           value={videoUrlInput}
                           onChange={(e) => setVideoUrlInput(e.target.value)}
                           placeholder="https://youtu.be/... or https://.../video.mp4"
-                          className="w-full px-3 py-2 bg-[#ffffff] border border-[#80807a] focus:border-[#0e0e0e] text-xs text-[#0e0e0e] focus:outline-none"
+                          className="w-full px-3 py-2 bg-[#ffffff] border border-[#80807a] focus:border-[#0e0e0e] text-xs text-[#0e0e0e] focus:outline-none rounded-lg"
                         />
                         <button
                           type="button"
@@ -1243,7 +1240,7 @@ export function CoursePlayer({
                     </div>
 
                     {videoFeedback && (
-                      <div className="p-3 bg-[#f1ecfa] border border-[#c4b0f0] text-[#0e0e0e] text-xs font-semibold">
+                      <div className="p-3 bg-[#f4f4ef] border border-[#e7e7e1] text-[#0e0e0e] text-xs font-semibold rounded-lg">
                         {videoFeedback}
                       </div>
                     )}
@@ -1267,10 +1264,10 @@ export function CoursePlayer({
               <button
                 type="button"
                 onClick={() => toggleCompleted(activeLesson)}
-                className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-bold uppercase tracking-wider border transition-colors ${
+                className={`inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold border transition-colors rounded-lg ${
                   activeLesson.completed
                     ? "bg-[#0e0e0e] border-[#0e0e0e] text-[#e3ee32]"
-                    : "bg-[#ffffff] border-[#0e0e0e] text-[#0e0e0e] hover:bg-[#f7f7f2]"
+                    : "bg-white border-[#d9d9d3] text-[#0e0e0e] hover:border-[#0e0e0e]"
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -1284,7 +1281,7 @@ export function CoursePlayer({
                     if (!activeLesson.completed) toggleCompleted(activeLesson);
                     selectLesson(nextLesson.id);
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#0e0e0e] text-[#0e0e0e] text-sm font-bold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#e7e7e1] text-[#0e0e0e] text-sm font-bold transition-colors rounded-lg"
                 >
                   Next: {nextLesson.title} <ArrowUpRight className="w-4 h-4" />
                 </button>

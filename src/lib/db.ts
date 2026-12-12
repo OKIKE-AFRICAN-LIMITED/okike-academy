@@ -103,6 +103,18 @@ async function initSchema(db: Client): Promise<void> {
   await db.execute(
     "CREATE INDEX IF NOT EXISTS idx_lesson_progress_user_course ON lesson_progress (user_id, course_id)"
   );
+
+  // Who has used the academy (name/email copied from their Supabase account
+  // so instructors and admins can see learner names in dashboards).
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS learners (
+      user_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      first_seen_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL
+    )
+  `);
 }
 
 export async function ensureDb(): Promise<Client> {
@@ -931,4 +943,196 @@ export async function setLessonProgress(
     });
   }
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Dashboards
+// ---------------------------------------------------------------------------
+
+/** Records (or refreshes) a learner's name, email and last visit. */
+export async function touchLearner(user: {
+  id: string;
+  name: string;
+  email: string;
+}): Promise<void> {
+  const db = await ensureDb();
+  const now = new Date().toISOString();
+  await db.execute({
+    sql: `INSERT INTO learners (user_id, name, email, first_seen_at, last_seen_at)
+          VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT (user_id) DO UPDATE SET
+            name = excluded.name, email = excluded.email, last_seen_at = excluded.last_seen_at`,
+    args: [user.id, user.name, user.email, now, now],
+  });
+}
+
+export interface MyCourseProgress {
+  courseId: string;
+  title: string;
+  level: string;
+  lessonCount: number;
+  completedLessons: number;
+  lastActivityAt: string | null;
+  coverVideoUrl: string | null;
+  /** First unfinished lesson, in course order. */
+  nextLesson: { id: string; title: string; moduleTitle: string } | null;
+}
+
+/** A student's courses: every published course they've started. */
+export async function getMyLearning(userId: string): Promise<MyCourseProgress[]> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `
+      SELECT c.id, c.title, c.level,
+        (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count,
+        COUNT(p.lesson_id) AS completed_lessons,
+        MAX(p.completed_at) AS last_activity,
+        (SELECT l.video_url FROM lessons l JOIN modules m ON m.id = l.module_id
+           WHERE l.course_id = c.id AND l.video_url IS NOT NULL
+           ORDER BY m.order_index, l.order_index LIMIT 1) AS cover_video_url,
+        (SELECT l.id || '|' || l.title || '|' || m.title FROM lessons l JOIN modules m ON m.id = l.module_id
+           WHERE l.course_id = c.id
+             AND NOT EXISTS (SELECT 1 FROM lesson_progress x WHERE x.user_id = ? AND x.lesson_id = l.id)
+           ORDER BY m.order_index, l.order_index LIMIT 1) AS next_lesson
+      FROM courses c
+      JOIN lesson_progress p ON p.course_id = c.id AND p.user_id = ?
+      WHERE c.published = 1
+      GROUP BY c.id
+      ORDER BY last_activity DESC`,
+    args: [userId, userId],
+  });
+  return res.rows.map((r) => {
+    const [id, title, moduleTitle] = r.next_lesson
+      ? String(r.next_lesson).split("|")
+      : [];
+    return {
+      courseId: String(r.id),
+      title: String(r.title),
+      level: String(r.level),
+      lessonCount: Number(r.lesson_count),
+      completedLessons: Number(r.completed_lessons),
+      lastActivityAt: r.last_activity ? String(r.last_activity) : null,
+      coverVideoUrl: r.cover_video_url ? String(r.cover_video_url) : null,
+      nextLesson: id ? { id, title, moduleTitle } : null,
+    };
+  });
+}
+
+export interface CourseTeachingStats {
+  courseId: string;
+  title: string;
+  published: boolean;
+  lessonCount: number;
+  readyVideos: number;
+  learnersStarted: number;
+  learnersFinished: number;
+  /** Average share of lessons completed among learners who started (0-100). */
+  averageProgress: number;
+}
+
+/** Per-course learner numbers for the instructor and admin dashboards. */
+export async function getCourseTeachingStats(): Promise<CourseTeachingStats[]> {
+  const db = await ensureDb();
+  const res = await db.execute(`
+    SELECT c.id, c.title, c.published,
+      (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count,
+      (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.video_status = 'ready') AS ready_videos,
+      (SELECT COUNT(DISTINCT p.user_id) FROM lesson_progress p WHERE p.course_id = c.id) AS started,
+      (SELECT COUNT(*) FROM (
+          SELECT p.user_id, COUNT(*) AS n FROM lesson_progress p
+          WHERE p.course_id = c.id GROUP BY p.user_id) t
+        WHERE t.n >= (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id)) AS finished,
+      (SELECT COUNT(*) FROM lesson_progress p WHERE p.course_id = c.id) AS completions
+    FROM courses c
+    ORDER BY c.published DESC, c.created_at DESC
+  `);
+  return res.rows.map((r) => {
+    const lessons = Number(r.lesson_count);
+    const started = Number(r.started);
+    const completions = Number(r.completions);
+    return {
+      courseId: String(r.id),
+      title: String(r.title),
+      published: Number(r.published) === 1,
+      lessonCount: lessons,
+      readyVideos: Number(r.ready_videos),
+      learnersStarted: started,
+      learnersFinished: lessons > 0 ? Number(r.finished) : 0,
+      averageProgress:
+        started > 0 && lessons > 0
+          ? Math.round((completions / (started * lessons)) * 100)
+          : 0,
+    };
+  });
+}
+
+export interface LearnerRow {
+  userId: string;
+  name: string;
+  email: string;
+  coursesStarted: number;
+  lessonsCompleted: number;
+  lastActiveAt: string;
+}
+
+/** Everyone who has opened the academy, most recently active first. */
+export async function listLearners(limit = 200): Promise<LearnerRow[]> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `
+      SELECT u.user_id, u.name, u.email, u.last_seen_at,
+        (SELECT COUNT(DISTINCT p.course_id) FROM lesson_progress p WHERE p.user_id = u.user_id) AS courses_started,
+        (SELECT COUNT(*) FROM lesson_progress p WHERE p.user_id = u.user_id) AS lessons_completed,
+        (SELECT MAX(p.completed_at) FROM lesson_progress p WHERE p.user_id = u.user_id) AS last_completed
+      FROM learners u
+      ORDER BY MAX(u.last_seen_at, COALESCE(last_completed, '')) DESC
+      LIMIT ?`,
+    args: [limit],
+  });
+  return res.rows.map((r) => ({
+    userId: String(r.user_id),
+    name: String(r.name),
+    email: String(r.email),
+    coursesStarted: Number(r.courses_started),
+    lessonsCompleted: Number(r.lessons_completed),
+    lastActiveAt: [String(r.last_seen_at), r.last_completed ? String(r.last_completed) : ""]
+      .sort()
+      .pop() as string,
+  }));
+}
+
+export interface SiteTotals {
+  courses: number;
+  publishedCourses: number;
+  lessons: number;
+  readyVideos: number;
+  learners: number;
+  activeLearners7d: number;
+  lessonsCompleted: number;
+}
+
+export async function getSiteTotals(): Promise<SiteTotals> {
+  const db = await ensureDb();
+  const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const res = await db.execute({
+    sql: `SELECT
+      (SELECT COUNT(*) FROM courses) AS courses,
+      (SELECT COUNT(*) FROM courses WHERE published = 1) AS published,
+      (SELECT COUNT(*) FROM lessons) AS lessons,
+      (SELECT COUNT(*) FROM lessons WHERE video_status = 'ready') AS ready,
+      (SELECT COUNT(*) FROM learners) AS learners,
+      (SELECT COUNT(*) FROM learners WHERE last_seen_at >= ?) AS active7,
+      (SELECT COUNT(*) FROM lesson_progress) AS completed`,
+    args: [weekAgo],
+  });
+  const r = res.rows[0];
+  return {
+    courses: Number(r.courses),
+    publishedCourses: Number(r.published),
+    lessons: Number(r.lessons),
+    readyVideos: Number(r.ready),
+    learners: Number(r.learners),
+    activeLearners7d: Number(r.active7),
+    lessonsCompleted: Number(r.completed),
+  };
 }

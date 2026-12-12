@@ -171,10 +171,10 @@ function CreateCourseForm() {
     <main className="flex-1 bg-[#f7f7f2] py-12 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto">
         <div className="mb-7">
-          <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-2">
+          <div className="text-xs text-[#595954] mb-2">
             OKIKE ACADEMY · COURSE BUILDER
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0e0e0e] mb-2">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0e0e0e] mb-2">
             Create a New Course
           </h1>
           <p className="text-[#595954] text-sm">
@@ -187,7 +187,7 @@ function CreateCourseForm() {
         </div>
 
         {/* Builder Mode Tabs */}
-        <div className="grid grid-cols-2 border border-[#0e0e0e] bg-[#ffffff] mb-6 divide-x divide-[#0e0e0e]">
+        <div className="grid grid-cols-2 border border-[#e7e7e1] bg-[#ffffff] mb-6 divide-x divide-[#0e0e0e] rounded-lg">
           <button
             type="button"
             disabled={loading}
@@ -198,7 +198,7 @@ function CreateCourseForm() {
                 : "bg-[#ffffff] text-[#0e0e0e] hover:bg-[#f7f7f2]"
             }`}
           >
-            <div className="font-mono text-[10px] uppercase tracking-widest opacity-80">
+            <div className="text-[11px] opacity-80">
               MODE 01 · INSTANT
             </div>
             <div className="font-bold text-sm mt-0.5 flex items-center gap-1.5">
@@ -216,7 +216,7 @@ function CreateCourseForm() {
                 : "bg-[#ffffff] text-[#0e0e0e] hover:bg-[#f7f7f2]"
             }`}
           >
-            <div className="font-mono text-[10px] uppercase tracking-widest opacity-80">
+            <div className="text-[11px] opacity-80">
               MODE 02 · TWO-STAGE
             </div>
             <div className="font-bold text-sm mt-0.5 flex items-center gap-1.5">
@@ -228,13 +228,13 @@ function CreateCourseForm() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-[#ffffff] border border-[#d9d9d4] p-6 sm:p-8 space-y-7"
+          className="bg-[#ffffff] border border-[#e7e7e1] p-6 sm:p-8 space-y-7 rounded-lg"
         >
           {/* 01 / Topic */}
           <div>
             <label
               htmlFor="topic"
-              className="block font-mono text-xs uppercase tracking-widest text-[#595954] mb-2"
+              className="block text-xs text-[#595954] mb-2"
             >
               01 / Course Title or Topic
             </label>
@@ -244,7 +244,7 @@ function CreateCourseForm() {
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g. Complete Cybersecurity Bootcamp, Data Analysis Mastery..."
-              className="w-full px-4 py-3.5 border border-[#80807a] focus:border-[#0e0e0e] focus:outline-none text-[#0e0e0e] text-sm bg-[#ffffff]"
+              className="w-full px-4 py-3.5 border border-[#80807a] focus:border-[#0e0e0e] focus:outline-none text-[#0e0e0e] text-sm bg-[#ffffff] rounded-lg"
               disabled={loading}
             />
             <div className="flex flex-wrap gap-1.5 mt-3">
@@ -254,7 +254,7 @@ function CreateCourseForm() {
                   type="button"
                   onClick={() => setTopic(item)}
                   disabled={loading}
-                  className="text-xs px-3 py-1 rounded-full bg-[#f7f7f2] hover:bg-[#e3ee32] text-[#0e0e0e] border border-[#d9d9d4] hover:border-[#0e0e0e] transition-colors"
+                  className="text-xs px-3 py-1 rounded-md bg-[#f7f7f2] hover:bg-[#e3ee32] text-[#0e0e0e] border border-[#e7e7e1] hover:border-[#0e0e0e] transition-colors"
                 >
                   {item}
                 </button>
@@ -264,10 +264,10 @@ function CreateCourseForm() {
 
           {/* 02 / Student Level */}
           <div>
-            <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-2">
+            <div className="text-xs text-[#595954] mb-2">
               02 / Student Level
             </div>
-            <div className="grid grid-cols-3 border border-[#d9d9d4] divide-x divide-[#d9d9d4]">
+            <div className="grid grid-cols-3 border border-[#e7e7e1] divide-x divide-[#d9d9d4] rounded-lg">
               {["Beginner", "Intermediate", "Advanced"].map((lvl) => (
                 <button
                   key={lvl}
@@ -289,7 +289,7 @@ function CreateCourseForm() {
           {/* 03 / Structure (Quick vs Large Two-Stage) */}
           {builderMode === "quick" ? (
             <div>
-              <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-2">
+              <div className="text-xs text-[#595954] mb-2">
                 03 / Course Length
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -299,10 +299,10 @@ function CreateCourseForm() {
                     type="button"
                     disabled={loading}
                     onClick={() => setSizeId(preset.id)}
-                    className={`text-left p-4 border transition-colors ${
+                    className={`text-left p-4 border transition-colors rounded-lg ${
                       sizeId === preset.id
-                        ? "border-[#0e0e0e] bg-[#f1ecfa]"
-                        : "border-[#d9d9d4] bg-[#ffffff] hover:bg-[#f7f7f2]"
+                        ? "border-[#0e0e0e] bg-[#f4f4ef]"
+                        : "border-[#e7e7e1] bg-[#ffffff] hover:bg-[#f7f7f2]"
                     }`}
                   >
                     <div className="font-bold text-sm text-[#0e0e0e]">
@@ -317,7 +317,7 @@ function CreateCourseForm() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="font-mono text-xs uppercase tracking-widest text-[#595954]">
+              <div className="text-xs text-[#595954]">
                 03 / Roadmap Source (Stage 1 — Fast Outline)
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -325,10 +325,10 @@ function CreateCourseForm() {
                   type="button"
                   disabled={loading}
                   onClick={() => setLargeSource("ai")}
-                  className={`p-3.5 border text-left transition-colors ${
+                  className={`p-3.5 border text-left transition-colors rounded-lg ${
                     largeSource === "ai"
-                      ? "border-[#0e0e0e] bg-[#f1ecfa]"
-                      : "border-[#d9d9d4] bg-[#ffffff]"
+                      ? "border-[#0e0e0e] bg-[#f4f4ef]"
+                      : "border-[#e7e7e1] bg-[#ffffff]"
                   }`}
                 >
                   <div className="font-bold text-sm text-[#0e0e0e] flex items-center gap-1.5">
@@ -342,10 +342,10 @@ function CreateCourseForm() {
                   type="button"
                   disabled={loading}
                   onClick={() => setLargeSource("syllabus")}
-                  className={`p-3.5 border text-left transition-colors ${
+                  className={`p-3.5 border text-left transition-colors rounded-lg ${
                     largeSource === "syllabus"
-                      ? "border-[#0e0e0e] bg-[#f1ecfa]"
-                      : "border-[#d9d9d4] bg-[#ffffff]"
+                      ? "border-[#0e0e0e] bg-[#f4f4ef]"
+                      : "border-[#e7e7e1] bg-[#ffffff]"
                   }`}
                 >
                   <div className="font-bold text-sm text-[#0e0e0e] flex items-center gap-1.5">
@@ -358,9 +358,9 @@ function CreateCourseForm() {
               </div>
 
               {largeSource === "ai" ? (
-                <div className="grid grid-cols-2 gap-4 p-4 bg-[#f7f7f2] border border-[#d9d9d4]">
+                <div className="grid grid-cols-2 gap-4 p-4 bg-[#f7f7f2] border border-[#e7e7e1] rounded-lg">
                   <div>
-                    <label className="block font-mono text-[11px] uppercase text-[#595954] mb-1">
+                    <label className="block text-[11px] text-[#595954] mb-1">
                       Modules (2–20)
                     </label>
                     <input
@@ -373,11 +373,11 @@ function CreateCourseForm() {
                           Math.min(20, Math.max(2, Number(e.target.value) || 2))
                         )
                       }
-                      className="w-full px-3 py-2 border border-[#80807a] bg-[#ffffff] text-sm font-bold text-[#0e0e0e]"
+                      className="w-full px-3 py-2 border border-[#80807a] bg-[#ffffff] text-sm font-bold text-[#0e0e0e] rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block font-mono text-[11px] uppercase text-[#595954] mb-1">
+                    <label className="block text-[11px] text-[#595954] mb-1">
                       Classes / Module (2–12)
                     </label>
                     <input
@@ -390,7 +390,7 @@ function CreateCourseForm() {
                           Math.min(12, Math.max(2, Number(e.target.value) || 2))
                         )
                       }
-                      className="w-full px-3 py-2 border border-[#80807a] bg-[#ffffff] text-sm font-bold text-[#0e0e0e]"
+                      className="w-full px-3 py-2 border border-[#80807a] bg-[#ffffff] text-sm font-bold text-[#0e0e0e] rounded-lg"
                     />
                   </div>
                   <div className="col-span-2 font-mono text-xs text-[#0e0e0e]">
@@ -409,7 +409,7 @@ function CreateCourseForm() {
                     value={customSyllabus}
                     onChange={(e) => setCustomSyllabus(e.target.value)}
                     placeholder={SYLLABUS_PLACEHOLDER}
-                    className="w-full p-3.5 border border-[#80807a] focus:border-[#0e0e0e] focus:outline-none font-mono text-xs text-[#0e0e0e] bg-[#ffffff]"
+                    className="w-full p-3.5 border border-[#80807a] focus:border-[#0e0e0e] focus:outline-none font-mono text-xs text-[#0e0e0e] bg-[#ffffff] rounded-lg"
                     disabled={loading}
                   />
                   <p className="text-[11px] text-[#595954] mt-1">
@@ -424,7 +424,7 @@ function CreateCourseForm() {
 
           {/* 04 / Okike Studio Host */}
           <div>
-            <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-2">
+            <div className="text-xs text-[#595954] mb-2">
               04 / Okike Studio Host
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -432,17 +432,17 @@ function CreateCourseForm() {
                 type="button"
                 disabled={loading}
                 onClick={() => setHostModel("okike-v5-female")}
-                className={`flex items-center gap-3.5 p-3 border text-left transition-colors ${
+                className={`flex items-center gap-3.5 p-3 border text-left transition-colors rounded-lg ${
                   hostModel === "okike-v5-female"
                     ? "border-[#0e0e0e] bg-[#e3ee32]/25"
-                    : "border-[#d9d9d4] bg-[#ffffff] hover:bg-[#f7f7f2]"
+                    : "border-[#e7e7e1] bg-[#ffffff] hover:bg-[#f7f7f2]"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/mascots/okike_host_female.jpg"
                   alt="Amara Okike Host"
-                  className="w-12 h-12 object-cover border border-[#0e0e0e] shrink-0"
+                  className="w-12 h-12 object-cover border border-[#e7e7e1] shrink-0 rounded-lg"
                 />
                 <div>
                   <div className="font-bold text-sm text-[#0e0e0e]">
@@ -458,17 +458,17 @@ function CreateCourseForm() {
                 type="button"
                 disabled={loading}
                 onClick={() => setHostModel("okike-v5-male")}
-                className={`flex items-center gap-3.5 p-3 border text-left transition-colors ${
+                className={`flex items-center gap-3.5 p-3 border text-left transition-colors rounded-lg ${
                   hostModel === "okike-v5-male"
                     ? "border-[#0e0e0e] bg-[#e3ee32]/25"
-                    : "border-[#d9d9d4] bg-[#ffffff] hover:bg-[#f7f7f2]"
+                    : "border-[#e7e7e1] bg-[#ffffff] hover:bg-[#f7f7f2]"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/mascots/okike_host_male.jpg"
                   alt="Tunde Okike Host"
-                  className="w-12 h-12 object-cover border border-[#0e0e0e] shrink-0"
+                  className="w-12 h-12 object-cover border border-[#e7e7e1] shrink-0 rounded-lg"
                 />
                 <div>
                   <div className="font-bold text-sm text-[#0e0e0e]">
@@ -484,7 +484,7 @@ function CreateCourseForm() {
 
           {/* 05 / Auto Video Queue (Quick Mode) */}
           {builderMode === "quick" && (
-            <label className="flex items-start gap-3 p-4 bg-[#f7f7f2] border border-[#d9d9d4] cursor-pointer">
+            <label className="flex items-start gap-3 p-4 bg-[#f7f7f2] border border-[#e7e7e1] cursor-pointer rounded-lg">
               <input
                 type="checkbox"
                 checked={autoQueueVideos}
@@ -506,7 +506,7 @@ function CreateCourseForm() {
           )}
 
           {error && (
-            <div className="flex items-start gap-2 p-3.5 bg-[#fff5f5] border border-[#b31f1f] text-[#b31f1f] text-sm">
+            <div className="flex items-start gap-2 p-3.5 bg-[#fff5f5] border border-[#b31f1f] text-[#b31f1f] text-sm rounded-lg">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -515,7 +515,7 @@ function CreateCourseForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 text-[#0e0e0e] font-bold text-sm border border-[#0e0e0e] transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 text-[#0e0e0e] font-bold text-sm border border-[#e7e7e1] transition-colors rounded-lg"
           >
             {loading ? (
               <>

@@ -3,7 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Pages that need a signed-in user. Role checks (Studio = admin/instructor)
 // happen in the pages and API routes themselves.
-const SIGNED_IN_PATHS = ["/courses", "/studio", "/create", "/video-studio"];
+const SIGNED_IN_PATHS = [
+  "/courses",
+  "/dashboard",
+  "/instructor",
+  "/admin",
+  "/studio",
+  "/create",
+  "/video-studio",
+];
 
 /**
  * Keeps the Supabase session cookie fresh on every request, and sends

@@ -40,10 +40,10 @@ export function PublishToggle({
         type="button"
         onClick={toggle}
         disabled={saving}
-        className={`inline-flex items-center gap-1.5 h-10 px-4 text-xs font-bold border transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e] ${
+        className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e] ${
           published
-            ? "bg-[#ffffff] text-[#0e0e0e] border-[#0e0e0e] hover:bg-[#f7f7f2]"
-            : "bg-[#e3ee32] text-[#0e0e0e] border-[#0e0e0e] hover:bg-[#d8e324]"
+            ? "bg-[#f4f4ef] text-[#0e0e0e] hover:bg-[#ebebe4]"
+            : "bg-[#0e0e0e] text-white hover:bg-[#2a2a27]"
         }`}
       >
         {saving ? (

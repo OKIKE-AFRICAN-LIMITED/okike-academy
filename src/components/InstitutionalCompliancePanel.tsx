@@ -106,13 +106,13 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
   return (
     <div className="space-y-8">
       {/* Top Institutional Status Banner */}
-      <div className="p-5 bg-[#f7f7f2] border border-[#0e0e0e] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-5 bg-[#f7f7f2] border border-[#e7e7e1] flex flex-wrap items-center justify-between gap-4 rounded-lg">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954] flex items-center gap-2">
+          <div className="text-[11px] text-[#595954] flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#0e0e0e]" />
             INSTITUTIONAL VETTING &amp; ACCESSIBILITY LEDGER
           </div>
-          <h3 className="text-lg font-extrabold text-[#0e0e0e]">
+          <h3 className="text-lg font-bold text-[#0e0e0e]">
             {existing?.approved
               ? `Approved by ${existing.reviewerName} (${existing.averageScore}/5.0)`
               : "Pending Subject-Matter Expert Sign-Off"}
@@ -125,10 +125,10 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
           )}
         </div>
         <span
-          className={`font-mono text-xs uppercase font-bold px-3.5 py-1.5 border ${
+          className={`text-xs font-bold px-3.5 py-1.5 border rounded-lg ${
             existing?.approved
               ? "bg-[#e3ee32] text-[#0e0e0e] border-[#0e0e0e]"
-              : "bg-[#f1ecfa] text-[#0e0e0e] border-[#c4b0f0]"
+              : "bg-[#f4f4ef] text-[#0e0e0e] border-[#e7e7e1]"
           }`}
         >
           {existing?.approved ? "✓ Institutionally Approved" : "Awaiting SME Review"}
@@ -137,8 +137,8 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
 
       {/* Automated QA Gate & Accessibility Downloads */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-5 border border-[#d9d9d4] bg-[#ffffff] space-y-3">
-          <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#0e0e0e]">
+        <div className="p-5 border border-[#e7e7e1] bg-[#ffffff] space-y-3 rounded-lg">
+          <div className="text-[11px] font-bold text-[#0e0e0e]">
             01 / Automated QA Gate
           </div>
           {qa ? (
@@ -171,8 +171,8 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
           )}
         </div>
 
-        <div className="p-5 border border-[#d9d9d4] bg-[#ffffff] space-y-3">
-          <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#0e0e0e]">
+        <div className="p-5 border border-[#e7e7e1] bg-[#ffffff] space-y-3 rounded-lg">
+          <div className="text-[11px] font-bold text-[#0e0e0e]">
             02 / Accessibility &amp; Mobile Formats
           </div>
           <div className="flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
                 href={lesson.subtitleUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#e7e7e1] bg-[#ffffff] text-[#0e0e0e] text-xs font-bold rounded-lg"
               >
                 <FileText className="w-3.5 h-3.5" />
                 WebVTT Captions (.vtt)
@@ -200,7 +200,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
                 href={lesson.portraitVideoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#0e0e0e] bg-[#e3ee32] text-[#0e0e0e] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#e7e7e1] bg-[#e3ee32] text-[#0e0e0e] text-xs font-bold rounded-lg"
               >
                 <Smartphone className="w-3.5 h-3.5" />
                 9:16 Mobile Portrait MP4
@@ -208,7 +208,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
             )}
           </div>
           {lesson.transcriptText && (
-            <pre className="max-h-36 overflow-y-auto p-3 bg-[#f7f7f2] border border-[#d9d9d4] text-[11px] text-[#0e0e0e] whitespace-pre-wrap font-mono">
+            <pre className="max-h-36 overflow-y-auto p-3 bg-[#f7f7f2] border border-[#e7e7e1] text-[11px] text-[#0e0e0e] whitespace-pre-wrap font-mono rounded-lg">
               {lesson.transcriptText}
             </pre>
           )}
@@ -216,8 +216,8 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
       </div>
 
       {/* Asset Licenses & Source Provenance Table */}
-      <div className="p-5 border border-[#d9d9d4] bg-[#ffffff] space-y-3">
-        <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#0e0e0e]">
+      <div className="p-5 border border-[#e7e7e1] bg-[#ffffff] space-y-3 rounded-lg">
+        <div className="text-[11px] font-bold text-[#0e0e0e]">
           03 / Asset Provenance &amp; Licenses Ledger ({licenses.length})
         </div>
         {licenses.length === 0 ? (
@@ -228,7 +228,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#0e0e0e] font-mono text-[10px] uppercase text-[#595954]">
+                <tr className="border-b border-[#0e0e0e] text-[11px] text-[#595954]">
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">Alt-Text Description</th>
                   <th className="py-2 pr-3">Source</th>
@@ -257,18 +257,18 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
       {/* SME 8-Criterion Human Review Rubric */}
       <form
         onSubmit={submitReview}
-        className="p-5 border border-[#0e0e0e] bg-[#f7f7f2] space-y-5"
+        className="p-5 border border-[#e7e7e1] bg-[#f7f7f2] space-y-5 rounded-lg"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#0e0e0e]">
+            <div className="text-[11px] font-bold text-[#0e0e0e]">
               04 / Subject-Matter Expert Review Rubric (Min 4.0 to Approve)
             </div>
             <p className="text-xs text-[#595954]">
               Score each institutional quality criterion from 1 (Weak) to 5 (Broadcast Standard).
             </p>
           </div>
-          <div className="font-mono text-sm font-extrabold px-3 py-1 bg-[#ffffff] border border-[#0e0e0e]">
+          <div className="font-mono text-sm font-bold px-3 py-1 bg-[#ffffff] border border-[#e7e7e1] rounded-lg">
             AVG: {avg} / 5.0
           </div>
         </div>
@@ -279,14 +279,14 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
             value={reviewerName}
             onChange={(e) => setReviewerName(e.target.value)}
             placeholder="Reviewer Full Name (e.g. Dr. A. Okafor)"
-            className="px-3 py-2 bg-[#ffffff] border border-[#d9d9d4] text-xs text-[#0e0e0e]"
+            className="px-3 py-2 bg-[#ffffff] border border-[#e7e7e1] text-xs text-[#0e0e0e] rounded-lg"
           />
           <input
             type="text"
             value={reviewerTitle}
             onChange={(e) => setReviewerTitle(e.target.value)}
             placeholder="Title / Institution (e.g. Curriculum Director)"
-            className="px-3 py-2 bg-[#ffffff] border border-[#d9d9d4] text-xs text-[#0e0e0e]"
+            className="px-3 py-2 bg-[#ffffff] border border-[#e7e7e1] text-xs text-[#0e0e0e] rounded-lg"
           />
         </div>
 
@@ -294,7 +294,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
           {RUBRIC_FIELDS.map((f) => (
             <div
               key={f.key}
-              className="flex items-center justify-between gap-3 p-2.5 bg-[#ffffff] border border-[#d9d9d4]"
+              className="flex items-center justify-between gap-3 p-2.5 bg-[#ffffff] border border-[#e7e7e1] rounded-lg"
             >
               <span className="text-xs font-semibold text-[#0e0e0e]">
                 {f.label}
@@ -307,7 +307,7 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
                     [f.key]: Number(e.target.value),
                   }))
                 }
-                className="font-mono text-xs font-bold px-2 py-1 border border-[#0e0e0e] bg-[#f7f7f2]"
+                className="font-mono text-xs font-bold px-2 py-1 border border-[#e7e7e1] bg-[#f7f7f2] rounded-lg"
               >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -324,14 +324,14 @@ export function InstitutionalCompliancePanel({ lesson, onReviewSaved }: Props) {
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           placeholder="Optional vetting notes or revision guidance..."
-          className="w-full px-3 py-2 bg-[#ffffff] border border-[#d9d9d4] text-xs text-[#0e0e0e]"
+          className="w-full px-3 py-2 bg-[#ffffff] border border-[#e7e7e1] text-xs text-[#0e0e0e] rounded-lg"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 border border-[#0e0e0e] text-[#0e0e0e] text-xs font-bold uppercase tracking-wider"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-60 border border-[#e7e7e1] text-[#0e0e0e] text-xs font-bold rounded-lg"
           >
             {saving ? (
               <Sparkles className="w-3.5 h-3.5 animate-spin" />

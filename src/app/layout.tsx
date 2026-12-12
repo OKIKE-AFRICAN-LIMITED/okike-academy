@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
@@ -33,13 +34,20 @@ export default async function RootLayout({
       className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#ffffff] text-[#0e0e0e]">
-        <Navbar
-          user={
-            user
-              ? { name: user.name, email: user.email, isStaff: user.isStaff }
-              : null
-          }
-        />
+        <Suspense fallback={<div className="h-[72px] border-b border-[#ecece6]" />}>
+          <Navbar
+            user={
+              user
+                ? {
+                    name: user.name,
+                    email: user.email,
+                    isStaff: user.isStaff,
+                    isAdmin: user.isAdmin,
+                  }
+                : null
+            }
+          />
+        </Suspense>
         <div className="flex-1 flex flex-col">{children}</div>
       </body>
     </html>

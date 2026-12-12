@@ -161,12 +161,12 @@ export default function VideoStudioPage() {
   return (
     <main className="flex-1 bg-[#f7f7f2] py-10 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-7">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#d9d9d4]">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#e7e7e1]">
           <div>
-            <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-1">
+            <div className="text-xs text-[#595954] mb-1">
               OKIKE ACADEMY · VIDEO QUEUE
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0e0e0e]">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0e0e0e]">
               Video Studio
             </h1>
             <p className="text-sm text-[#595954] mt-1">
@@ -183,7 +183,7 @@ export default function VideoStudioPage() {
             <button
               type="button"
               onClick={() => loadJobs()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-xs font-semibold text-[#0e0e0e]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 border border-[#e7e7e1] hover:border-[#0e0e0e] bg-[#ffffff] text-xs font-semibold text-[#0e0e0e] rounded-lg"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
@@ -191,7 +191,7 @@ export default function VideoStudioPage() {
               type="button"
               disabled={busyId === "all" || counts.pending === 0}
               onClick={queueAllPending}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-50 border border-[#0e0e0e] text-[#0e0e0e] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#e3ee32] hover:bg-[#d8e324] disabled:opacity-50 border border-[#e7e7e1] text-[#0e0e0e] text-xs font-bold rounded-lg"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Generate All Remaining ({counts.pending})
@@ -200,48 +200,48 @@ export default function VideoStudioPage() {
         </div>
 
         {/* Architectural 4-Column Hairline Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#d9d9d4] bg-[#ffffff] divide-y sm:divide-y-0 sm:divide-x divide-[#d9d9d4]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#e7e7e1] bg-[#ffffff] divide-y sm:divide-y-0 sm:divide-x divide-[#d9d9d4] rounded-lg">
           <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954]">
+            <div className="text-[11px] text-[#595954]">
               01 / Ready
             </div>
-            <div className="text-3xl font-extrabold text-[#0e0e0e] mt-1">
+            <div className="text-3xl font-bold text-[#0e0e0e] mt-1">
               {counts.ready}
             </div>
           </div>
           <div className="p-5 bg-[#f1ecfa]/50">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954]">
+            <div className="text-[11px] text-[#595954]">
               02 / Rendering
             </div>
-            <div className="text-3xl font-extrabold text-[#0e0e0e] mt-1">
+            <div className="text-3xl font-bold text-[#0e0e0e] mt-1">
               {counts.processing}
             </div>
           </div>
           <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954]">
+            <div className="text-[11px] text-[#595954]">
               03 / In Queue
             </div>
-            <div className="text-3xl font-extrabold text-[#0e0e0e] mt-1">
+            <div className="text-3xl font-bold text-[#0e0e0e] mt-1">
               {counts.queued}
             </div>
           </div>
           <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954]">
+            <div className="text-[11px] text-[#595954]">
               04 / Pending
             </div>
-            <div className="text-3xl font-extrabold text-[#595954] mt-1">
+            <div className="text-3xl font-bold text-[#595954] mt-1">
               {counts.pending}
             </div>
           </div>
         </div>
 
         {toast && (
-          <div className="px-4 py-3 bg-[#e3ee32] border border-[#0e0e0e] text-[#0e0e0e] text-xs font-bold flex items-center justify-between">
+          <div className="px-4 py-3 bg-[#e3ee32] border border-[#e7e7e1] text-[#0e0e0e] text-xs font-bold flex items-center justify-between rounded-lg">
             <span>{toast}</span>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="underline font-mono uppercase"
+              className="underline"
             >
               Dismiss
             </button>
@@ -265,10 +265,10 @@ export default function VideoStudioPage() {
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
                 filter === key
                   ? "bg-[#0e0e0e] text-[#e3ee32] border-[#0e0e0e]"
-                  : "bg-[#ffffff] text-[#0e0e0e] border-[#d9d9d4] hover:border-[#0e0e0e]"
+                  : "bg-[#ffffff] text-[#0e0e0e] border-[#e7e7e1] hover:border-[#0e0e0e]"
               }`}
             >
               {label}
@@ -277,7 +277,7 @@ export default function VideoStudioPage() {
         </div>
 
         {/* Lessons List */}
-        <div className="bg-[#ffffff] border border-[#d9d9d4]">
+        <div className="bg-[#ffffff] border border-[#e7e7e1] rounded-lg">
           {loading ? (
             <div className="p-12 text-center text-[#595954] flex items-center justify-center gap-2 text-sm font-mono">
               <Loader2 className="w-4 h-4 animate-spin" /> LOADING QUEUE...
@@ -294,7 +294,7 @@ export default function VideoStudioPage() {
                   className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#f7f7f2]"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-[#595954] mb-0.5">
+                    <div className="text-[11px] text-[#595954] mb-0.5">
                       {job.courseTitle}
                     </div>
                     <Link
@@ -315,13 +315,13 @@ export default function VideoStudioPage() {
                     {job.videoStatus === "ready" ? (
                       <Link
                         href={`/courses/${job.courseId}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#0e0e0e] bg-[#e3ee32] text-[#0e0e0e] text-xs font-bold"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#e7e7e1] bg-[#e3ee32] text-[#0e0e0e] text-xs font-bold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" /> Watch Video
                       </Link>
                     ) : job.videoStatus === "processing" ? (
                       <>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#c4b0f0] bg-[#f1ecfa] text-[#0e0e0e] text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#e7e7e1] bg-[#f4f4ef] text-[#0e0e0e] text-xs font-semibold">
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />{" "}
                           Rendering...
                         </span>
@@ -330,13 +330,13 @@ export default function VideoStudioPage() {
                           disabled={busyId === job.lessonId}
                           onClick={() => resetStuckLesson(job.lessonId)}
                           title="Reset if Colab disconnected mid-render"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#d9d9d4] hover:border-[#b31f1f] hover:text-[#b31f1f] bg-[#ffffff] text-[#595954] text-xs font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#e7e7e1] hover:border-[#b31f1f] hover:text-[#b31f1f] bg-[#ffffff] text-[#595954] text-xs font-semibold rounded-lg"
                         >
                           Reset
                         </button>
                       </>
                     ) : job.videoStatus === "queued" ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#80807a] bg-[#f7f7f2] text-[#0e0e0e] text-xs font-semibold">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#80807a] bg-[#f7f7f2] text-[#0e0e0e] text-xs font-semibold">
                         <Clock className="w-3.5 h-3.5" /> In Queue
                       </span>
                     ) : (
@@ -350,7 +350,7 @@ export default function VideoStudioPage() {
                       </button>
                     )}
 
-                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] text-xs font-semibold cursor-pointer">
+                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#e7e7e1] hover:border-[#0e0e0e] bg-[#ffffff] text-[#0e0e0e] text-xs font-semibold cursor-pointer rounded-lg">
                       <Upload className="w-3.5 h-3.5" /> Upload MP4
                       <input
                         type="file"

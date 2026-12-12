@@ -1,15 +1,9 @@
+import { isWorkerAuthorized } from "@/lib/worker-auth";
 import { NextResponse } from "next/server";
 import { listVideoJobs } from "@/lib/db";
 
-function isAuthorized(request: Request): boolean {
-  const secret = process.env.WORKER_API_KEY?.trim();
-  if (!secret) return true;
-  const header = request.headers.get("x-worker-key") || "";
-  return header === secret;
-}
-
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!(await isWorkerAuthorized(request))) {
     return NextResponse.json({ error: "Unauthorized worker" }, { status: 401 });
   }
   try {

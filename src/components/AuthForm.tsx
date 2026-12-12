@@ -9,7 +9,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Mode = "login" | "signup";
 
 const inputCls =
-  "w-full h-12 px-4 bg-[#ffffff] border border-[#d9d9d4] focus:border-[#0e0e0e] focus:outline-none text-base text-[#0e0e0e]";
+  "w-full h-11 px-3.5 rounded-lg bg-white border border-[#d9d9d3] focus:border-[#0e0e0e] focus:outline-none text-base text-[#0e0e0e]";
 
 function GoogleIcon() {
   return (
@@ -109,9 +109,9 @@ export function AuthForm({
 
   if (checkEmail) {
     return (
-      <div className="border border-[#0e0e0e] bg-[#ffffff] p-8 text-center space-y-3">
+      <div className="rounded-xl border border-[#e7e7e1] bg-[#fafaf7] p-8 text-center space-y-3">
         <MailCheck className="w-8 h-8 mx-auto" aria-hidden />
-        <h2 className="text-xl font-extrabold tracking-[-0.02em]">Check your email</h2>
+        <h2 className="text-xl font-bold tracking-[-0.02em]">Check your email</h2>
         <p className="text-sm text-[#595954]">
           We sent a confirmation link to <strong className="text-[#0e0e0e]">{email}</strong>.
           Open it to finish creating your account.
@@ -123,13 +123,13 @@ export function AuthForm({
   const otherHref = `${mode === "login" ? "/signup" : "/login"}?next=${encodeURIComponent(next)}`;
 
   return (
-    <div className="border border-[#0e0e0e] bg-[#ffffff] p-6 sm:p-8 space-y-6">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => handleOAuth("google")}
           disabled={busy !== null}
-          className="inline-flex items-center justify-center gap-2 h-12 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-sm font-semibold disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 h-11 rounded-lg border border-[#d9d9d3] hover:border-[#0e0e0e] bg-white text-sm font-semibold disabled:opacity-60"
         >
           {busy === "google" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <GoogleIcon />}
           Continue with Google
@@ -138,15 +138,15 @@ export function AuthForm({
           type="button"
           onClick={() => handleOAuth("github")}
           disabled={busy !== null}
-          className="inline-flex items-center justify-center gap-2 h-12 border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] text-sm font-semibold disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 h-11 rounded-lg border border-[#d9d9d3] hover:border-[#0e0e0e] bg-white text-sm font-semibold disabled:opacity-60"
         >
           {busy === "github" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <GitHubIcon />}
           Continue with GitHub
         </button>
       </div>
 
-      <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-[#80807a]">
-        <span className="flex-1 h-px bg-[#d9d9d4]" /> or with email <span className="flex-1 h-px bg-[#d9d9d4]" />
+      <div className="flex items-center gap-3 text-xs font-semibold text-[#80807a]">
+        <span className="flex-1 h-px bg-[#ecece6]" /> or with email <span className="flex-1 h-px bg-[#ecece6]" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -178,7 +178,7 @@ export function AuthForm({
         </div>
 
         {error && (
-          <div role="alert" className="flex items-start gap-2 p-3 border border-[#b31f1f] bg-[#fff5f5] text-[#b31f1f] text-sm">
+          <div role="alert" className="flex items-start gap-2 p-3 rounded-lg bg-[#fff5f5] text-[#b31f1f] text-sm">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
             <span>{error}</span>
           </div>
@@ -187,7 +187,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={busy !== null}
-          className="w-full inline-flex items-center justify-center gap-2 h-12 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#0e0e0e] text-[#0e0e0e] font-bold text-sm disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-lg bg-[#0e0e0e] hover:bg-[#2a2a27] text-white font-bold text-sm disabled:opacity-60"
         >
           {busy === "email" && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
           {mode === "login" ? "Sign in" : "Create account"}

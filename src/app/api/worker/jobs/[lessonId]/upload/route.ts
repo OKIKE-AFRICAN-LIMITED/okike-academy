@@ -1,18 +1,13 @@
+import { isWorkerAuthorized } from "@/lib/worker-auth";
 import { NextResponse } from "next/server";
 import { getLessonById, updateLesson } from "@/lib/db";
 import { storeMediaFile } from "@/lib/storage";
-
-function isAuthorized(request: Request): boolean {
-  const secret = process.env.WORKER_API_KEY?.trim();
-  if (!secret) return true;
-  return (request.headers.get("x-worker-key") || "") === secret;
-}
 
 export async function POST(
   request: Request,
   context: { params: Promise<{ lessonId: string }> }
 ) {
-  if (!isAuthorized(request)) {
+  if (!(await isWorkerAuthorized(request))) {
     return NextResponse.json({ error: "Unauthorized worker" }, { status: 401 });
   }
   try {

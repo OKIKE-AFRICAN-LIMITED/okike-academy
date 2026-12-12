@@ -1,111 +1,132 @@
 import Link from "next/link";
-import { getCourseById, listCourses } from "@/lib/db";
+import { getCourseById, getMyLearning, listCourses } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatCourseLength, videoPosterUrl } from "@/lib/media";
-import type { CourseSummary } from "@/lib/types";
-import { ArrowRight, BookOpen, Clock, Layers, Play, PlayCircle } from "lucide-react";
+import { CourseCard, EmptyState, Overline, ProgressBar, btn } from "@/components/ui";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Layers,
+  ListOrdered,
+  Play,
+  Search,
+  Smartphone,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-function progressOf(course: CourseSummary) {
-  return course.lessonCount > 0
-    ? Math.round((course.completedLessons / course.lessonCount) * 100)
-    : 0;
-}
+const wrap = "max-w-[1200px] mx-auto px-5 lg:px-8";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const query = await searchParams;
+  const q = typeof query.q === "string" ? query.q.trim() : "";
   const user = await getCurrentUser();
-  const courses = await listCourses({ userId: user?.id });
-  // Feature the most complete course: the one with the most ready videos.
-  const featuredSummary = [...courses].sort(
-    (a, b) => b.readyVideos - a.readyVideos
-  )[0];
-  const featured = featuredSummary
-    ? await getCourseById(featuredSummary.id, user?.id)
-    : null;
-  const featuredPoster = videoPosterUrl(featuredSummary?.coverVideoUrl, {
-    width: 1280,
-    height: 720,
-  });
-  const featuredProgress = featuredSummary ? progressOf(featuredSummary) : 0;
+  const [allCourses, myLearning] = await Promise.all([
+    listCourses({ userId: user?.id }),
+    user ? getMyLearning(user.id) : Promise.resolve([]),
+  ]);
+
+  const needle = q.toLowerCase();
+  const courses = needle
+    ? allCourses.filter((c) =>
+        `${c.title} ${c.topic} ${c.description}`.toLowerCase().includes(needle)
+      )
+    : allCourses;
+
+  const featuredSummary = [...allCourses].sort((a, b) => b.readyVideos - a.readyVideos)[0];
+  const featured = featuredSummary ? await getCourseById(featuredSummary.id, user?.id) : null;
+  const poster = videoPosterUrl(featuredSummary?.coverVideoUrl, { width: 1280, height: 720 });
+  const totalLessons = allCourses.reduce((n, c) => n + c.lessonCount, 0);
+  const totalMinutes = Math.round(allCourses.reduce((n, c) => n + c.estimatedHours * 60, 0));
+  const inProgress = myLearning.filter((c) => c.completedLessons < c.lessonCount);
+  const firstName = user?.name.split(" ")[0];
 
   return (
-    <main className="flex-1 bg-[#ffffff] text-[#0e0e0e] flex flex-col">
+    <main className="flex-1 bg-white text-[#0e0e0e]">
       {/* Hero */}
-      <section className="bg-[#f7f7f2] border-b border-[#d9d9d4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-center">
+      <section className="border-b border-[#e7e7e1] bg-[#fafaf7]">
+        <div className={`${wrap} py-14 lg:py-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 items-center`}>
           <div>
-            <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-4 flex items-center gap-2">
-              <span className="inline-block w-2 h-2 bg-[#e3ee32] border border-[#0e0e0e]" />
-              <span>Okike Academy · Video courses</span>
-            </div>
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] leading-[0.98] text-[#0e0e0e] mb-6">
-              Learn practical skills,{" "}
-              <span className="bg-[#e3ee32] px-2 inline-block">one clear lesson</span>{" "}
-              at a time.
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e7e1] bg-white pl-1.5 pr-3 py-1 text-xs font-medium text-[#595954]">
+              <span className="rounded-full bg-[#e3ee32] text-[#0e0e0e] px-2 py-0.5 font-semibold">New</span>
+              {firstName ? `Welcome back, ${firstName}` : "Cybersecurity Fundamentals is live"}
+            </span>
+            <h1 className="mt-6 text-[40px] sm:text-[52px] font-bold tracking-[-0.035em] leading-[1.05]">
+              Practical skills, taught one clear lesson at a time.
             </h1>
-            <p className="text-base sm:text-lg text-[#595954] max-w-xl leading-relaxed mb-8">
-              Short, focused video lessons arranged into classes, so you always
-              know what comes next. Watch at your own pace and pick up where you
-              left off.
+            <p className="mt-5 text-lg text-[#595954] max-w-lg leading-relaxed">
+              Short video courses from OKIKE, organised into classes so you always
+              know what to watch next, and pick up right where you left off.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              {featured && (
-                <Link
-                  href={`/courses/${featured.id}`}
-                  className="inline-flex items-center gap-2 h-12 px-6 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#0e0e0e] text-[#0e0e0e] font-bold text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e]"
-                >
-                  <Play className="w-4 h-4" aria-hidden />
-                  {featuredProgress > 0 ? "Continue learning" : "Start learning"}
-                </Link>
-              )}
-              <a
-                href="#courses"
-                className="inline-flex items-center gap-2 h-12 px-6 border border-[#0e0e0e] bg-[#ffffff] hover:bg-[#f0f0ea] text-[#0e0e0e] font-semibold text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e]"
-              >
-                Browse courses
-                <ArrowRight className="w-4 h-4" aria-hidden />
-              </a>
-            </div>
+
+            <form action="/" method="get" role="search" className="mt-8 max-w-md">
+              <label className="flex items-center gap-2 rounded-xl border border-[#d9d9d3] bg-white p-1.5 pl-4 focus-within:border-[#0e0e0e] transition-colors">
+                <Search className="w-4 h-4 text-[#7a7a73] shrink-0" aria-hidden />
+                <span className="sr-only">Search courses</span>
+                <input
+                  name="q"
+                  defaultValue={q}
+                  placeholder="What do you want to learn?"
+                  className="flex-1 min-w-0 h-9 bg-transparent text-sm placeholder:text-[#8a8a83] focus:outline-none"
+                />
+                <button type="submit" className={`${btn.dark} h-9 px-4`}>
+                  Search
+                </button>
+              </label>
+            </form>
+
+            <dl className="mt-10 grid grid-cols-3 max-w-md divide-x divide-[#e7e7e1]">
+              {[
+                [allCourses.length, allCourses.length === 1 ? "Course" : "Courses"],
+                [totalLessons, "Video lessons"],
+                [`${totalMinutes}+`, "Minutes"],
+              ].map(([v, l], i) => (
+                <div key={String(l)} className={i === 0 ? "pr-4" : "px-4"}>
+                  <dt className="text-xs text-[#7a7a73]">{l}</dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-[-0.03em]">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           {featured && featuredSummary && (
             <Link
               href={`/courses/${featured.id}`}
-              className="group block border border-[#0e0e0e] bg-[#0e0e0e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e]"
+              className="group block rounded-2xl border border-[#e7e7e1] bg-white p-2 shadow-[0_24px_60px_rgba(14,14,14,0.08)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e]"
               aria-label={`Open ${featured.title}`}
             >
-              <div className="relative aspect-video overflow-hidden bg-[#1c1c1a]">
-                {featuredPoster ? (
+              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#0e0e0e]">
+                {poster && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={featuredPoster}
-                    alt=""
-                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-                  />
-                ) : null}
+                  <img src={poster} alt="" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" />
+                )}
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-16 h-16 bg-[#e3ee32] border border-[#0e0e0e] flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <Play className="w-7 h-7 text-[#0e0e0e] ml-1" aria-hidden />
+                  <span className="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                    <Play className="w-6 h-6 ml-1 fill-[#0e0e0e]" aria-hidden />
                   </span>
                 </span>
-                <span className="absolute left-3 top-3 font-mono text-[11px] uppercase tracking-widest bg-[#0e0e0e] text-[#e3ee32] px-2 py-1">
-                  Featured course
-                </span>
               </div>
-              <div className="px-5 py-4 text-[#f5f5f0] flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="font-extrabold text-lg tracking-[-0.02em]">
-                    {featured.title}
-                  </div>
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-[#a6a69e] mt-0.5">
-                    {featured.modules.length} classes · {featuredSummary.lessonCount} lessons
-                    {formatCourseLength(featured.estimatedHours) &&
-                      ` · ${formatCourseLength(featured.estimatedHours)}`}
+              <div className="px-3 pt-4 pb-3 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-[#7a7a73]">Featured course</div>
+                  <div className="mt-0.5 text-lg font-bold tracking-[-0.02em] truncate">{featured.title}</div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#595954]">
+                    <span className="inline-flex items-center gap-1"><Layers className="w-3.5 h-3.5" aria-hidden /> {featured.modules.length} classes</span>
+                    <span className="inline-flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" aria-hidden /> {featuredSummary.lessonCount} lessons</span>
+                    {formatCourseLength(featured.estimatedHours) && (
+                      <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {formatCourseLength(featured.estimatedHours)}</span>
+                    )}
                   </div>
                 </div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#e3ee32]">
-                  {featured.level}
+                <span className={`${btn.lime} shrink-0`}>
+                  Start <ArrowRight className="w-4 h-4" aria-hidden />
                 </span>
               </div>
             </Link>
@@ -113,50 +134,144 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured course syllabus */}
-      {featured && featured.modules.length > 0 && (
-        <section className="border-b border-[#d9d9d4]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-              <div>
-                <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-1">
-                  What you&apos;ll learn
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">
-                  {featured.title}
-                </h2>
+      {/* Continue learning */}
+      {inProgress.length > 0 && !q && (
+        <section className={`${wrap} pt-14`}>
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <h2 className="text-2xl font-bold tracking-[-0.03em]">Continue learning</h2>
+            <Link href="/dashboard" className="text-sm font-semibold inline-flex items-center gap-1 hover:underline underline-offset-4">
+              View all <ChevronRight className="w-4 h-4" aria-hidden />
+            </Link>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {inProgress.slice(0, 3).map((c) => {
+              const pct = Math.round((c.completedLessons / Math.max(1, c.lessonCount)) * 100);
+              const thumb = videoPosterUrl(c.coverVideoUrl, { width: 320, height: 180 });
+              return (
+                <Link
+                  key={c.courseId}
+                  href={c.nextLesson ? `/courses/${c.courseId}?lesson=${c.nextLesson.id}` : `/courses/${c.courseId}`}
+                  className="group flex gap-4 rounded-xl border border-[#e7e7e1] bg-white p-3 hover:border-[#cfcfc8] transition-colors"
+                >
+                  <div className="relative w-32 aspect-video rounded-lg overflow-hidden bg-[#0e0e0e] shrink-0">
+                    {thumb && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={thumb} alt="" className="w-full h-full object-cover" />
+                    )}
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Play className="w-5 h-5 text-white fill-white" aria-hidden />
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1 py-0.5">
+                    <div className="text-sm font-bold truncate">{c.title}</div>
+                    {c.nextLesson && (
+                      <div className="text-xs text-[#595954] truncate mt-0.5">Next: {c.nextLesson.title}</div>
+                    )}
+                    <ProgressBar value={pct} label={`${c.title} progress`} className="mt-3" />
+                    <div className="mt-1.5 text-xs text-[#7a7a73]">{pct}% complete</div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Catalog */}
+      <section id="courses" className={`${wrap} py-14 scroll-mt-20`}>
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-2xl font-bold tracking-[-0.03em]">
+              {q ? `Results for “${q}”` : "Explore courses"}
+            </h2>
+            <p className="mt-1 text-sm text-[#595954]">
+              {q
+                ? `${courses.length} ${courses.length === 1 ? "course" : "courses"} found`
+                : "Structured video courses you can finish at your own pace."}
+            </p>
+          </div>
+          {q && (
+            <Link href="/" className={btn.soft}>
+              Clear search
+            </Link>
+          )}
+        </div>
+
+        {courses.length === 0 ? (
+          <EmptyState
+            icon={<BookOpen className="w-5 h-5" aria-hidden />}
+            title={q ? "No courses match that search" : "Courses are on the way"}
+            body={q ? "Try a different word, or browse everything." : "New courses appear here as soon as they're published."}
+            action={q ? <Link href="/" className={btn.dark}>Browse all courses</Link> : undefined}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {courses.map((c) => (
+              <CourseCard
+                key={c.id}
+                href={`/courses/${c.id}`}
+                title={c.title}
+                description={c.description}
+                level={c.level}
+                coverVideoUrl={c.coverVideoUrl}
+                classes={c.moduleCount}
+                lessons={c.lessonCount}
+                hours={c.estimatedHours}
+                progress={c.lessonCount ? Math.round((c.completedLessons / c.lessonCount) * 100) : 0}
+              />
+            ))}
+            {!q && courses.length < 3 && (
+              <div className="rounded-xl border border-dashed border-[#d9d9d3] bg-[#fafaf7] p-6 flex flex-col items-center justify-center text-center min-h-[280px]">
+                <span className="w-11 h-11 rounded-lg bg-white border border-[#e7e7e1] flex items-center justify-center">
+                  <Layers className="w-5 h-5 text-[#595954]" aria-hidden />
+                </span>
+                <div className="mt-4 font-bold">More courses coming soon</div>
+                <p className="mt-1 text-sm text-[#595954] max-w-[220px]">New classes are added as soon as they&apos;re finished.</p>
               </div>
-              <Link
-                href={`/courses/${featured.id}`}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
-              >
-                View all lessons <ArrowRight className="w-4 h-4" aria-hidden />
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Curriculum preview */}
+      {featured && featured.modules.length > 0 && !q && (
+        <section className="border-t border-[#e7e7e1] bg-[#fafaf7]">
+          <div className={`${wrap} py-16 grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-14`}>
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <Overline>Course syllabus</Overline>
+              <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] leading-tight">{featured.title}</h2>
+              <p className="mt-3 text-[#595954] leading-relaxed">
+                {featured.modules.length} classes of short video lessons. Each class
+                builds on the one before, so you can follow along from day one.
+              </p>
+              <Link href={`/courses/${featured.id}`} className={`${btn.lime} mt-6`}>
+                Start the course <ArrowRight className="w-4 h-4" aria-hidden />
               </Link>
             </div>
-            <ol className="grid sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#d9d9d4]">
+            <ol className="rounded-xl border border-[#e7e7e1] bg-white divide-y divide-[#f0f0ea] overflow-hidden">
               {featured.modules.map((mod, idx) => {
                 const done = mod.lessons.filter((l) => l.completed).length;
+                const complete = done === mod.lessons.length && mod.lessons.length > 0;
                 return (
-                  <li
-                    key={mod.id}
-                    className="border-r border-b border-[#d9d9d4] bg-[#ffffff]"
-                  >
+                  <li key={mod.id}>
                     <Link
                       href={`/courses/${featured.id}?class=${idx + 1}`}
-                      className="flex gap-4 p-5 h-full hover:bg-[#f7f7f2] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0e0e0e]"
+                      className="group flex items-center gap-4 px-5 py-4 hover:bg-[#fafaf7] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0e0e0e]"
                     >
-                      <span className="font-mono text-sm font-bold text-[#0e0e0e] bg-[#e3ee32] border border-[#0e0e0e] w-9 h-9 shrink-0 flex items-center justify-center">
-                        {String(idx + 1).padStart(2, "0")}
+                      <span
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${
+                          complete ? "bg-[#e3ee32]" : "bg-[#f4f4ef] text-[#595954]"
+                        }`}
+                      >
+                        {complete ? <CheckCircle2 className="w-4 h-4" aria-hidden /> : idx + 1}
                       </span>
-                      <span className="min-w-0">
-                        <span className="block font-bold leading-snug">
-                          {mod.title.replace(/^Class \d+:\s*/i, "")}
-                        </span>
-                        <span className="block font-mono text-[11px] uppercase tracking-wider text-[#595954] mt-1">
-                          {mod.lessons.length} lessons
-                          {done > 0 && ` · ${done} done`}
-                        </span>
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold truncate">{mod.title.replace(/^Class \d+:\s*/i, "")}</div>
+                        <div className="text-xs text-[#7a7a73] mt-0.5">
+                          {mod.lessons.length} lessons{done > 0 && !complete ? ` · ${done} done` : ""}
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#a6a69e] group-hover:text-[#0e0e0e] group-hover:translate-x-0.5 transition-all" aria-hidden />
                     </Link>
                   </li>
                 );
@@ -166,138 +281,51 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Catalog */}
-      <section
-        id="courses"
-        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 scroll-mt-20"
-      >
-        <div className="pb-6 border-b border-[#d9d9d4] mb-8">
-          <div className="font-mono text-xs uppercase tracking-widest text-[#595954] mb-1">
-            Catalog · {courses.length} {courses.length === 1 ? "course" : "courses"}
+      {/* Why Okike Academy */}
+      {!q && (
+        <section className={`${wrap} py-16`}>
+          <div className="grid gap-5 md:grid-cols-3">
+            {[
+              { icon: ListOrdered, t: "Clear structure", b: "Every course is split into numbered classes and short lessons, so you always know what's next." },
+              { icon: Play, t: "Lessons that flow", b: "Each lesson plays into the next. Watch a whole class in one go, or a few minutes at a time." },
+              { icon: Smartphone, t: "Learn anywhere", b: "Your progress is saved to your Okike account and follows you to every device." },
+            ].map(({ icon: Icon, t, b }) => (
+              <div key={t} className="rounded-xl border border-[#e7e7e1] p-6">
+                <span className="w-10 h-10 rounded-lg bg-[#0e0e0e] text-[#e3ee32] flex items-center justify-center">
+                  <Icon className="w-5 h-5" aria-hidden />
+                </span>
+                <div className="mt-5 font-bold">{t}</div>
+                <p className="mt-1.5 text-sm text-[#595954] leading-relaxed">{b}</p>
+              </div>
+            ))}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">
-            All courses
-          </h2>
-        </div>
+        </section>
+      )}
 
-        {courses.length === 0 ? (
-          <div className="border border-[#d9d9d4] bg-[#f7f7f2] p-14 text-center">
-            <BookOpen className="w-8 h-8 text-[#595954] mx-auto mb-3" aria-hidden />
-            <h3 className="text-lg font-bold mb-1">Courses are on the way</h3>
-            <p className="text-sm text-[#595954]">
-              New courses will appear here as soon as they are published.
+      {/* CTA + footer */}
+      <section className={`${wrap} pb-16`}>
+        <div className="rounded-2xl bg-[#0e0e0e] text-white px-8 py-10 sm:px-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em]">
+              {user ? "Ready for your next lesson?" : "Start learning with Okike today."}
+            </h2>
+            <p className="mt-2 text-[#a6a69e]">
+              {user ? "Your progress is waiting for you." : "Use the same account you have on okikeenterprises.com."}
             </p>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.map((course) => {
-              const poster = videoPosterUrl(course.coverVideoUrl);
-              const pct = progressOf(course);
-              const length = formatCourseLength(course.estimatedHours);
-              return (
-                <Link
-                  key={course.id}
-                  href={`/courses/${course.id}`}
-                  className="group flex flex-col border border-[#d9d9d4] hover:border-[#0e0e0e] bg-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e]"
-                >
-                  <div className="relative aspect-video bg-[#0e0e0e] overflow-hidden">
-                    {poster ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={poster}
-                        alt=""
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                      />
-                    ) : (
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <PlayCircle className="w-10 h-10 text-[#595954]" aria-hidden />
-                      </span>
-                    )}
-                    <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-widest bg-[#ffffff] text-[#0e0e0e] border border-[#0e0e0e] px-2 py-0.5">
-                      {course.level}
-                    </span>
-                  </div>
-                  <div className="flex-1 flex flex-col p-5">
-                    <h3 className="text-lg font-extrabold tracking-[-0.02em] leading-snug mb-2 line-clamp-2">
-                      {course.title}
-                    </h3>
-                    <p className="text-sm text-[#595954] line-clamp-2 leading-relaxed mb-5">
-                      {course.description}
-                    </p>
-                    <div className="mt-auto space-y-3">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-[#595954]">
-                        <span className="inline-flex items-center gap-1">
-                          <Layers className="w-3.5 h-3.5" aria-hidden />
-                          {course.moduleCount} classes · {course.lessonCount} lessons
-                        </span>
-                        {length && (
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" aria-hidden />
-                            {length}
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <div
-                          className="w-full h-1.5 bg-[#e6e6e0] overflow-hidden"
-                          role="progressbar"
-                          aria-valuenow={pct}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label={`${course.title} progress`}
-                        >
-                          <div className="h-full bg-[#0e0e0e]" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="flex items-center justify-between mt-2 text-xs font-semibold">
-                          <span className="font-mono text-[11px] text-[#595954]">
-                            {pct > 0 ? `${pct}% complete` : "Not started"}
-                          </span>
-                          <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                            {pct > 0 ? "Continue" : "Start course"}
-                            <ArrowRight className="w-3.5 h-3.5" aria-hidden />
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-            {courses.length < 3 && (
-              <div className="border border-dashed border-[#c7c7bf] bg-[#f7f7f2] p-6 flex flex-col justify-center min-h-[220px]">
-                <div className="font-mono text-[11px] uppercase tracking-widest text-[#595954] mb-2">
-                  Coming soon
-                </div>
-                <p className="font-bold leading-snug">
-                  More courses are in production and will appear here when
-                  they&apos;re ready.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
+          <Link href={user ? "/dashboard" : "/signup"} className={`${btn.lime} shrink-0`}>
+            {user ? "Go to my learning" : "Join for free"} <ArrowRight className="w-4 h-4" aria-hidden />
+          </Link>
+        </div>
       </section>
 
-      <footer className="bg-[#0e0e0e] text-[#f5f5f0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="text-2xl font-extrabold tracking-[-0.04em] uppercase">
-              Okike <span className="text-[#e3ee32]">Academy</span>
-            </div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#a6a69e] mt-1">
-              Clear lessons · Structured classes · Learn at your pace
-            </p>
-          </div>
-          <nav className="flex items-center gap-5 text-xs font-mono uppercase tracking-wider" aria-label="Footer">
-            <Link href="/" className="hover:text-[#e3ee32] transition-colors py-2">
-              Courses
-            </Link>
-            {user?.isStaff && (
-              <Link href="/studio" className="hover:text-[#e3ee32] transition-colors py-2">
-                Studio
-              </Link>
-            )}
+      <footer className="border-t border-[#e7e7e1]">
+        <div className={`${wrap} py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#7a7a73]`}>
+          <span>© {new Date().getFullYear()} OKIKE Enterprises</span>
+          <nav className="flex flex-wrap gap-6" aria-label="Footer">
+            <Link href="/" className="hover:text-[#0e0e0e]">Courses</Link>
+            <a href="https://okikeenterprises.com" className="hover:text-[#0e0e0e]">OKIKE</a>
+            <a href="https://studio.okikeenterprises.com" className="hover:text-[#0e0e0e]">OKIKE Studio</a>
           </nav>
         </div>
       </footer>
