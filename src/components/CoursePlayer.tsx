@@ -33,6 +33,7 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { labsForCourse, type LabInfo, type LabProgress } from "@/lib/labs/catalog";
+import { TutorChat } from "@/components/tutor/TutorChat";
 
 interface CoursePlayerProps {
   /** This learner's hands-on lab results, keyed by lab id. */
@@ -42,6 +43,8 @@ interface CoursePlayerProps {
   studioMode?: boolean;
   /** Lesson to open first (e.g. the start of a class picked on the home page). */
   startLessonId?: string;
+  /** Shows the AI tutor (only when a free AI key is set on the server). */
+  tutorEnabled?: boolean;
 }
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -100,6 +103,7 @@ export function CoursePlayer({
   studioMode = false,
   startLessonId,
   labProgress = {},
+  tutorEnabled = false,
 }: CoursePlayerProps) {
   const [course, setCourse] = useState<Course>(initialCourse);
   // Hands-on labs, one per class (module), for courses that have them.
@@ -709,7 +713,7 @@ export function CoursePlayer({
         </aside>
 
         {/* Main Lesson Pane */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-8 bg-[#ffffff]">
+        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 pb-24 sm:pb-24 bg-[#ffffff]">
           <div className="max-w-4xl mx-auto space-y-7">
             {/* Lesson Header */}
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1443,6 +1447,19 @@ export function CoursePlayer({
           </div>
         </main>
       </div>
+
+      {/* The AI tutor answers from this class's material. */}
+      {tutorEnabled && (
+      <TutorChat
+        where={{
+          kind: "lesson",
+          lessonId: activeLesson.id,
+          label: activeModule
+            ? `Class ${course.modules.indexOf(activeModule) + 1} · Part ${partNumber}: ${activeLesson.title}`
+            : activeLesson.title,
+        }}
+      />
+      )}
     </div>
   );
 }

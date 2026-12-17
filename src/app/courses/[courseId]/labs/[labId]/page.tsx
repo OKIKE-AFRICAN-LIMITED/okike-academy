@@ -6,6 +6,8 @@ import { getCourseById, getLabProgressForCourse, touchLearner } from "@/lib/db";
 import { getLabInfo } from "@/lib/labs/catalog";
 import { buildLabInstance } from "@/lib/labs/engine";
 import { LabRunner } from "@/components/labs/LabRunner";
+import { TutorChat } from "@/components/tutor/TutorChat";
+import { tutorEnabled } from "@/lib/tutor/providers";
 import { Overline } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,7 @@ export default async function LabPage({
   const instance = buildLabInstance(lab.id, user.id, 0);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:pt-10">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6 sm:pt-10">
       <Link
         href={`${coursePath}?class=${lab.classNumber}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#595954] hover:text-[#0e0e0e]"
@@ -57,6 +59,10 @@ export default async function LabPage({
       <div className="mt-8">
         <LabRunner lab={lab} initialInstance={instance} initialProgress={progress[lab.id] ?? null} />
       </div>
+      {/* Hints only: the tutor never sees this lab's answers. */}
+      {tutorEnabled(process.env) && (
+        <TutorChat where={{ kind: "lab", labId: lab.id, label: `Lab · Class ${lab.classNumber}: ${lab.title}` }} />
+      )}
     </main>
   );
 }

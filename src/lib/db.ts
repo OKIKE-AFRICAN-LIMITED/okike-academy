@@ -124,6 +124,16 @@ async function initSchema(db: Client): Promise<void> {
     "CREATE INDEX IF NOT EXISTS idx_lab_progress_user_course ON lab_progress (user_id, course_id)"
   );
 
+  // AI tutor: questions asked per learner per day (UTC), to stay inside free limits.
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS tutor_usage (
+      user_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      questions INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, day)
+    )
+  `);
+
   // Who has used the academy (name/email copied from their Supabase account
   // so instructors and admins can see learner names in dashboards).
   await db.execute(`
@@ -356,11 +366,13 @@ export async function getModuleContext(moduleId: string): Promise<{
   courseTitle: string;
   topic: string;
   level: string;
+  orderIndex: number;
+  coursePublished: boolean;
   lessons: Lesson[];
 } | null> {
   const db = await ensureDb();
   const mRes = await db.execute({
-    sql: `SELECT m.*, c.title AS course_title, c.topic, c.level
+    sql: `SELECT m.*, c.title AS course_title, c.topic, c.level, c.published AS course_published
           FROM modules m
           JOIN courses c ON c.id = m.course_id
           WHERE m.id = ? LIMIT 1`,
@@ -381,6 +393,8 @@ export async function getModuleContext(moduleId: string): Promise<{
     courseTitle: String(row.course_title),
     topic: String(row.topic),
     level: String(row.level),
+    orderIndex: Number(row.order_index),
+    coursePublished: Number(row.course_published ?? 1) === 1,
     lessons: lRes.rows.map((r) => mapLessonRow(r as Record<string, unknown>)),
   };
 }
@@ -1588,4 +1602,48 @@ export async function saveLabAttempt(
     args: [userId, labId],
   });
   return rowToLabProgress(res.rows[0] as unknown as Record<string, unknown>);
+}
+
+// ---------------------------------------------------------------------------
+// AI tutor usage
+// ---------------------------------------------------------------------------
+
+function tutorDay(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Counts one tutor question for today if the learner is under `limit`.
+ * Returns the number used today, or null when the limit is already reached.
+ */
+export async function takeTutorQuestion(userId: string, limit: number): Promise<number | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `INSERT INTO tutor_usage (user_id, day, questions) VALUES (?, ?, 1)
+          ON CONFLICT (user_id, day) DO UPDATE SET questions = tutor_usage.questions + 1
+          WHERE tutor_usage.questions < ?
+          RETURNING questions`,
+    args: [userId, tutorDay(), limit],
+  });
+  if (res.rows.length === 0) return null;
+  return Number(res.rows[0].questions);
+}
+
+/** Gives a question back when no model could answer it. */
+export async function returnTutorQuestion(userId: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "UPDATE tutor_usage SET questions = MAX(questions - 1, 0) WHERE user_id = ? AND day = ?",
+    args: [userId, tutorDay()],
+  });
+}
+
+/** Questions the learner has asked today. */
+export async function getTutorQuestionsToday(userId: string): Promise<number> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT questions FROM tutor_usage WHERE user_id = ? AND day = ?",
+    args: [userId, tutorDay()],
+  });
+  return res.rows.length ? Number(res.rows[0].questions) : 0;
 }

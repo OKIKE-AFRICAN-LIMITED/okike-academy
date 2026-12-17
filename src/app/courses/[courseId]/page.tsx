@@ -3,6 +3,7 @@ import { getCourseById, getLabProgressForCourse, touchLearner } from "@/lib/db";
 import { labsForCourse } from "@/lib/labs/catalog";
 import { CoursePlayer } from "@/components/CoursePlayer";
 import { requireUserPage } from "@/lib/auth";
+import { tutorEnabled } from "@/lib/tutor/providers";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function CoursePage({
       studioMode={studioMode}
       startLessonId={lessonParam ?? startModule?.lessons[0]?.id}
       labProgress={labProgress}
+      tutorEnabled={tutorEnabled(process.env)}
     />
   );
 }
