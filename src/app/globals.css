@@ -178,3 +178,67 @@ body {
 .lesson-prose blockquote p:last-child {
   margin-bottom: 0;
 }
+
+/* AI tutor answers (small chat bubbles). */
+.tutor-prose > * + * {
+  margin-top: 0.55rem;
+}
+.tutor-prose ul,
+.tutor-prose ol {
+  padding-left: 1.2rem;
+}
+.tutor-prose ul {
+  list-style: disc;
+}
+.tutor-prose ol {
+  list-style: decimal;
+}
+.tutor-prose li + li {
+  margin-top: 0.2rem;
+}
+.tutor-prose strong {
+  font-weight: 600;
+  color: #0e0e0e;
+}
+.tutor-prose h1,
+.tutor-prose h2,
+.tutor-prose h3,
+.tutor-prose h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0e0e0e;
+}
+.tutor-prose code {
+  font-size: 0.85em;
+  background: #f2f2ec;
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+.tutor-prose pre {
+  overflow-x: auto;
+  background: #0e0e0e;
+  color: #f2f2ec;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+}
+.tutor-prose pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.tutor-prose table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.85em;
+}
+.tutor-prose th,
+.tutor-prose td {
+  border: 1px solid #e7e7e1;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+.tutor-prose a {
+  text-decoration: underline;
+}
+
