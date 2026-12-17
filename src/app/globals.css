@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* A grid item's default min-width is its widest unbreakable content, so one
+   long truncated title could push a single-column grid (and the whole page)
+   wider than a phone screen. Android Chrome then scrolls sideways. Let grid
+   items shrink; any min-w-* utility still wins because utilities come later. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #0e0e0e;
