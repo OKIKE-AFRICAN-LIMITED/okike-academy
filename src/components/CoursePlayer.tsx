@@ -30,9 +30,13 @@ import {
   Upload,
   Video,
   X,
+  FlaskConical,
 } from "lucide-react";
+import { labsForCourse, type LabInfo, type LabProgress } from "@/lib/labs/catalog";
 
 interface CoursePlayerProps {
+  /** This learner's hands-on lab results, keyed by lab id. */
+  labProgress?: Record<string, LabProgress>;
   initialCourse: Course;
   /** Shows builder tools: video generation, scripts, QA review. */
   studioMode?: boolean;
@@ -95,8 +99,15 @@ export function CoursePlayer({
   initialCourse,
   studioMode = false,
   startLessonId,
+  labProgress = {},
 }: CoursePlayerProps) {
   const [course, setCourse] = useState<Course>(initialCourse);
+  // Hands-on labs, one per class (module), for courses that have them.
+  const courseLabs = useMemo(() => labsForCourse(course.id), [course.id]);
+  const labForModule = (moduleId: string, index: number): LabInfo | undefined =>
+    courseLabs.find((l) => moduleId.endsWith(`-class-${String(l.classNumber).padStart(2, "0")}`)) ??
+    courseLabs.find((l) => l.classNumber === index + 1);
+  const labHref = (lab: LabInfo) => `/courses/${course.slug || course.id}/labs/${lab.id}`;
   const allLessons = useMemo(
     () =>
       course.modules.flatMap((mod) =>
@@ -627,6 +638,28 @@ export function CoursePlayer({
                       );
                     })}
                   </ul>
+                  {(() => {
+                    const lab = labForModule(mod.id, mIdx);
+                    if (!lab) return null;
+                    const passed = labProgress[lab.id]?.passed;
+                    return (
+                      <Link
+                        href={labHref(lab)}
+                        className="mt-1 w-full px-3 py-2.5 rounded-lg text-sm flex items-start gap-2.5 text-[#0e0e0e] hover:bg-white"
+                      >
+                        <span className="mt-0.5 shrink-0">
+                          {passed ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#0e0e0e]" />
+                          ) : (
+                            <FlaskConical className="w-4 h-4 text-[#595954]" />
+                          )}
+                        </span>
+                        <span className="flex-1 leading-snug text-[13px]">
+                          <span className="font-semibold">Lab:</span> {lab.title}
+                        </span>
+                      </Link>
+                    );
+                  })()}
                 </div>
               );
               })}
@@ -805,6 +838,31 @@ export function CoursePlayer({
                 )}
               </div>
             )}
+
+            {(() => {
+              if (!activeModule || partNumber !== activeModule.lessons.length) return null;
+              const lab = labForModule(activeModule.id, course.modules.indexOf(activeModule));
+              if (!lab) return null;
+              const p = labProgress[lab.id];
+              return (
+                <Link
+                  href={labHref(lab)}
+                  className="group flex items-center gap-4 rounded-xl border border-[#0e0e0e] bg-[#0e0e0e] px-5 py-4 text-white"
+                >
+                  <FlaskConical className="w-6 h-6 shrink-0 text-[#e3ee32]" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
+                      Hands-on lab{p?.passed ? " · passed" : ""}
+                    </span>
+                    <span className="block text-base font-semibold">{lab.title}</span>
+                    <span className="block text-[13px] text-white/75">{lab.blurb}</span>
+                  </span>
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-lg bg-[#e3ee32] px-3.5 h-9 text-sm font-semibold text-[#0e0e0e]">
+                    {p?.passed ? "Open" : "Start"} <ArrowUpRight className="w-4 h-4" aria-hidden />
+                  </span>
+                </Link>
+              );
+            })()}
 
             {/* Architectural 3-Tab Panel */}
             <div className="rounded-xl border border-[#e7e7e1] bg-white overflow-hidden">
