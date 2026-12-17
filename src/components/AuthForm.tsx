@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, MailCheck } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startPageLoader } from "@/lib/page-loader";
 
 type Mode = "login" | "signup";
 
@@ -62,6 +63,7 @@ export function AuthForm({
           password,
         });
         if (error) throw error;
+        startPageLoader();
         router.replace(next);
         router.refresh();
       } else {
@@ -75,6 +77,7 @@ export function AuthForm({
         });
         if (error) throw error;
         if (data.session) {
+          startPageLoader();
           router.replace(next);
           router.refresh();
         } else {

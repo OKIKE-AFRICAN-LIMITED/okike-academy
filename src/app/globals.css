@@ -242,3 +242,152 @@ body {
   text-decoration: underline;
 }
 
+
+/* ── Page loader (src/components/PageLoader.tsx) ─────────────────────────
+   A thin bar across the top, and the OKIKE mark for slower pages. The mark
+   is the real logo file split into its three parts with round masks: the
+   outer ring ticks a quarter turn clockwise, the inner ring a quarter turn
+   the other way, and the centre dot (in lime) pulses with each tick. */
+.okl-bar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 110;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #0e0e0e 0%, #0e0e0e 72%, var(--okike-lime) 100%);
+  border-radius: 0 2px 2px 0;
+  will-change: transform, opacity;
+}
+.okl-bar.is-growing {
+  transform: scaleX(0.92);
+  transition: transform 9s cubic-bezier(0.08, 0.7, 0.15, 1);
+}
+.okl-bar.is-done {
+  transform: scaleX(1);
+  opacity: 0;
+  transition: transform 0.18s ease-out, opacity 0.22s ease 0.08s;
+}
+
+.okl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: okl-fade-in 0.2s ease-out both;
+}
+.okl-overlay.is-leaving {
+  animation: okl-fade-out 0.24s ease-in both;
+}
+
+.okl-mark {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: var(--okike-ink);
+  box-shadow: 0 14px 34px -10px rgba(14, 14, 14, 0.45), 0 0 0 1px rgba(14, 14, 14, 0.06);
+  animation: okl-pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.okl-overlay.is-leaving .okl-mark {
+  animation: okl-pop-out 0.24s ease-in both;
+}
+
+.okl-ring,
+.okl-dot {
+  position: absolute;
+  inset: 13px;
+}
+.okl-ring {
+  background: url(/okike-logo.png) center / contain no-repeat;
+  will-change: transform;
+}
+/* Radii measured from the logo file: outer ring starts at 69.5% of the
+   radius, inner ring runs 38% to 59%, the dot ends at 23%. */
+.okl-outer {
+  -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 64.5%);
+  mask: radial-gradient(closest-side, transparent 64%, #000 64.5%);
+  animation: okl-tick-cw 1.2s cubic-bezier(0.7, 0, 0.25, 1) infinite;
+}
+.okl-inner {
+  -webkit-mask: radial-gradient(closest-side, transparent 31%, #000 31.5%, #000 64%, transparent 64.5%);
+  mask: radial-gradient(closest-side, transparent 31%, #000 31.5%, #000 64%, transparent 64.5%);
+  animation: okl-tick-ccw 1.2s cubic-bezier(0.7, 0, 0.25, 1) infinite;
+  animation-delay: -0.6s;
+}
+.okl-dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22.7%;
+  height: 22.7%;
+  border-radius: 50%;
+  background: var(--okike-lime);
+  transform: translate(-50%, -50%);
+  animation: okl-pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes okl-tick-cw {
+  0%, 18% { transform: rotate(0deg); }
+  62%, 100% { transform: rotate(90deg); }
+}
+@keyframes okl-tick-ccw {
+  0%, 18% { transform: rotate(0deg); }
+  62%, 100% { transform: rotate(-90deg); }
+}
+@keyframes okl-pulse {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(0.72); }
+}
+@keyframes okl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes okl-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes okl-pop-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes okl-pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+/* Learners who ask their device for less motion get no spinning or popping:
+   the rings stay still and only the dot gently fades. */
+@media (prefers-reduced-motion: reduce) {
+  .okl-bar.is-growing {
+    transform: scaleX(1);
+    opacity: 0.55;
+    transition: none;
+  }
+  .okl-bar.is-done {
+    transition: opacity 0.2s linear;
+  }
+  .okl-mark,
+  .okl-overlay.is-leaving .okl-mark,
+  .okl-outer,
+  .okl-inner {
+    animation: none;
+  }
+  .okl-dot::before {
+    animation: okl-fade-soft 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes okl-fade-soft {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
