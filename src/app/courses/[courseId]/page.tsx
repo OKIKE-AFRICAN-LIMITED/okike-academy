@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getCourseById, touchLearner } from "@/lib/db";
+import { getCourseById, getLabProgressForCourse, touchLearner } from "@/lib/db";
+import { labsForCourse } from "@/lib/labs/catalog";
 import { CoursePlayer } from "@/components/CoursePlayer";
 import { requireUserPage } from "@/lib/auth";
 
@@ -25,6 +26,10 @@ export default async function CoursePage({
     notFound();
   }
 
+  // Hands-on lab results, for courses that have labs.
+  const labProgress =
+    labsForCourse(course.id).length > 0 ? await getLabProgressForCourse(user.id, course.id) : {};
+
   // ?studio=1 shows the builder tools (video generation, scripts, QA review).
   const studioMode = query.studio === "1" && user.isStaff;
   // ?lesson=ID opens that lesson; ?class=N opens the start of class N.
@@ -40,6 +45,7 @@ export default async function CoursePage({
       initialCourse={course}
       studioMode={studioMode}
       startLessonId={lessonParam ?? startModule?.lessons[0]?.id}
+      labProgress={labProgress}
     />
   );
 }

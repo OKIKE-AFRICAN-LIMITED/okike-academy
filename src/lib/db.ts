@@ -1,3 +1,4 @@
+import type { LabId, LabProgress } from "./labs/catalog";
 import { createClient, type Client } from "@libsql/client";
 import crypto from "crypto";
 import type {
@@ -103,6 +104,24 @@ async function initSchema(db: Client): Promise<void> {
   `);
   await db.execute(
     "CREATE INDEX IF NOT EXISTS idx_lesson_progress_user_course ON lesson_progress (user_id, course_id)"
+  );
+
+  // Hands-on lab results: best score per learner per lab (see src/lib/labs).
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS lab_progress (
+      user_id TEXT NOT NULL,
+      lab_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      max_score INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      passed_at TEXT,
+      last_attempt_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, lab_id)
+    )
+  `);
+  await db.execute(
+    "CREATE INDEX IF NOT EXISTS idx_lab_progress_user_course ON lab_progress (user_id, course_id)"
   );
 
   // Who has used the academy (name/email copied from their Supabase account
@@ -558,6 +577,7 @@ export async function getCourseById(
 export async function deleteCourse(courseId: string): Promise<void> {
   const db = await ensureDb();
   await db.execute({ sql: "DELETE FROM lesson_progress WHERE course_id = ?", args: [courseId] });
+  await db.execute({ sql: "DELETE FROM lab_progress WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM lessons WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM modules WHERE course_id = ?", args: [courseId] });
   await db.execute({ sql: "DELETE FROM courses WHERE id = ?", args: [courseId] });
@@ -1379,6 +1399,14 @@ export async function resetLearnerProgress(userId: string, courseId?: string): P
         args: [userId, courseId],
       })
     : await db.execute({ sql: "DELETE FROM lesson_progress WHERE user_id = ?", args: [userId] });
+  if (courseId) {
+    await db.execute({
+      sql: "DELETE FROM lab_progress WHERE user_id = ? AND course_id = ?",
+      args: [userId, courseId],
+    });
+  } else {
+    await db.execute({ sql: "DELETE FROM lab_progress WHERE user_id = ?", args: [userId] });
+  }
   return res.rowsAffected;
 }
 
@@ -1496,4 +1524,68 @@ export async function setAnnouncementActive(id: string, active: boolean): Promis
 export async function deleteAnnouncement(id: string): Promise<void> {
   const db = await ensureDb();
   await db.execute({ sql: "DELETE FROM announcements WHERE id = ?", args: [id] });
+}
+
+// ---------------------------------------------------------------------------
+// Hands-on labs
+// ---------------------------------------------------------------------------
+
+function rowToLabProgress(row: Record<string, unknown>): LabProgress {
+  return {
+    labId: String(row.lab_id) as LabId,
+    bestScore: Number(row.best_score),
+    maxScore: Number(row.max_score),
+    attempts: Number(row.attempts),
+    passed: row.passed_at != null,
+    passedAt: row.passed_at ? String(row.passed_at) : null,
+    lastAttemptAt: String(row.last_attempt_at),
+  };
+}
+
+/** One learner's lab results for a course, keyed by lab id. */
+export async function getLabProgressForCourse(
+  userId: string,
+  courseId: string
+): Promise<Record<string, LabProgress>> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT * FROM lab_progress WHERE user_id = ? AND course_id = ?",
+    args: [userId, courseId],
+  });
+  const out: Record<string, LabProgress> = {};
+  for (const row of res.rows) {
+    const p = rowToLabProgress(row as unknown as Record<string, unknown>);
+    out[p.labId] = p;
+  }
+  return out;
+}
+
+/** Records one marked attempt, keeping the best score and the first pass time. */
+export async function saveLabAttempt(
+  userId: string,
+  labId: LabId,
+  courseId: string,
+  score: number,
+  maxScore: number,
+  passed: boolean
+): Promise<LabProgress> {
+  const db = await ensureDb();
+  const now = new Date().toISOString();
+  await db.execute({
+    sql: `INSERT INTO lab_progress
+            (user_id, lab_id, course_id, best_score, max_score, attempts, passed_at, last_attempt_at)
+          VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+          ON CONFLICT (user_id, lab_id) DO UPDATE SET
+            best_score = MAX(lab_progress.best_score, excluded.best_score),
+            max_score = excluded.max_score,
+            attempts = lab_progress.attempts + 1,
+            passed_at = COALESCE(lab_progress.passed_at, excluded.passed_at),
+            last_attempt_at = excluded.last_attempt_at`,
+    args: [userId, labId, courseId, score, maxScore, passed ? now : null, now],
+  });
+  const res = await db.execute({
+    sql: "SELECT * FROM lab_progress WHERE user_id = ? AND lab_id = ?",
+    args: [userId, labId],
+  });
+  return rowToLabProgress(res.rows[0] as unknown as Record<string, unknown>);
 }
