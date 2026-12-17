@@ -25,6 +25,7 @@ import { PublishToggle } from "@/components/PublishToggle";
 import { Feedback } from "./Feedback";
 import { LessonEditor } from "./LessonEditor";
 import { api, errMsg, iconBtn, inputCls, labelCls, textareaCls, uploadFile } from "./client";
+import { startPageLoader } from "@/lib/page-loader";
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced", "All levels"];
 
@@ -600,6 +601,7 @@ function DangerZone({ course }: { course: Course }) {
                 setDeleting(true);
                 try {
                   await api(`/api/courses/${course.id}`, "DELETE");
+                  startPageLoader();
                   router.push("/admin/courses");
                   router.refresh();
                 } catch (e) {

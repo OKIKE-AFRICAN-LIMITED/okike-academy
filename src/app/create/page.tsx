@@ -11,6 +11,7 @@ import {
   Loader2,
   Sparkles,
 } from "lucide-react";
+import { startPageLoader } from "@/lib/page-loader";
 
 const SUGGESTED_TOPICS = [
   "Fundamentals of Cybersecurity",
@@ -124,6 +125,7 @@ function CreateCourseForm() {
         if (!res.ok) {
           throw new Error(data.error || "Failed to create large roadmap");
         }
+        startPageLoader();
         router.push(`/courses/${data.course.id}`);
         return;
       }
@@ -159,6 +161,7 @@ function CreateCourseForm() {
         });
       }
 
+      startPageLoader();
       router.push(`/courses/${data.course.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");

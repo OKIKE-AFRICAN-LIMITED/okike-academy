@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { PwaSetup } from "@/components/PwaSetup";
+import { PageLoader } from "@/components/PageLoader";
 import { getCurrentUser } from "@/lib/auth";
 
 const bricolage = Bricolage_Grotesque({
@@ -65,6 +66,9 @@ export default async function RootLayout({
         </Suspense>
         <div className="flex-1 flex flex-col">{children}</div>
         <PwaSetup />
+        <Suspense fallback={null}>
+          <PageLoader />
+        </Suspense>
       </body>
     </html>
   );
