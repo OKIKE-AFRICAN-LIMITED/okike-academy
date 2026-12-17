@@ -19,7 +19,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const wrap = "max-w-[1200px] mx-auto px-5 lg:px-8";
+const wrap = "max-w-[1200px] mx-auto px-4 sm:px-5 lg:px-8";
 
 export default async function HomePage({
   searchParams,
@@ -311,7 +311,7 @@ export default async function HomePage({
 
       {/* CTA + footer */}
       <section className={`${wrap} pb-16`}>
-        <div className="rounded-2xl bg-[#0e0e0e] text-white px-8 py-10 sm:px-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="rounded-2xl bg-[#0e0e0e] text-white px-6 py-8 sm:px-12 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em]">
               {user ? "Ready for your next lesson?" : "Start learning with Okike today."}

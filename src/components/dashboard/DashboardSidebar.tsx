@@ -147,7 +147,7 @@ export function DashboardSidebar({ user, active }: { user: SidebarUser; active: 
   return (
     <>
       {/* Desktop: dedicated column, stays put while the page scrolls */}
-      <aside className="hidden lg:flex flex-col w-[264px] shrink-0 border-r border-[#e7e7e1] bg-white sticky top-16 h-[calc(100dvh-4rem)]">
+      <aside className="hidden lg:flex flex-col w-[264px] shrink-0 border-r border-[#e7e7e1] bg-white sticky top-[var(--nav-h)] h-[calc(100dvh-var(--nav-h))]">
         <div className="flex-1 overflow-y-auto px-4 pt-6 pb-4">
           <NavList user={user} active={active} />
         </div>
@@ -157,13 +157,13 @@ export function DashboardSidebar({ user, active }: { user: SidebarUser; active: 
       </aside>
 
       {/* Phones and tablets: bar with a menu button */}
-      <div className="lg:hidden sticky top-16 z-30 flex items-center gap-3 h-12 px-5 border-b border-[#e7e7e1] bg-white/95 backdrop-blur">
+      <div className="lg:hidden sticky top-[var(--nav-h)] z-30 flex items-center gap-3 h-12 px-4 sm:px-5 border-b border-[#e7e7e1] bg-white/95 backdrop-blur">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="dashboard-drawer"
-          className="inline-flex items-center gap-2 h-9 px-3 -ml-3 rounded-lg text-sm font-semibold hover:bg-[#f4f4ef]"
+          className="inline-flex items-center gap-2 h-10 px-3 -ml-3 rounded-lg text-sm font-semibold hover:bg-[#f4f4ef]"
         >
           <Menu className="w-[18px] h-[18px]" aria-hidden /> Menu
         </button>
@@ -183,7 +183,7 @@ export function DashboardSidebar({ user, active }: { user: SidebarUser; active: 
             role="dialog"
             aria-modal="true"
             aria-label="Dashboard menu"
-            className="absolute left-0 top-0 bottom-0 w-[288px] max-w-[85vw] bg-white shadow-[12px_0_40px_rgba(0,0,0,0.15)] flex flex-col"
+            className="absolute left-0 top-0 bottom-0 w-[288px] max-w-[85vw] bg-white shadow-[12px_0_40px_rgba(0,0,0,0.15)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
             <div className="flex items-center justify-between h-16 px-4 border-b border-[#f0f0ea]">
               <span className="text-sm font-bold">Menu</span>
@@ -191,7 +191,7 @@ export function DashboardSidebar({ user, active }: { user: SidebarUser; active: 
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-[#f4f4ef]"
+                className="w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-[#f4f4ef]"
               >
                 <X className="w-4 h-4" aria-hidden />
               </button>

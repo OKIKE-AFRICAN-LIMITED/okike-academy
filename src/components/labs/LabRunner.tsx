@@ -131,7 +131,7 @@ export function LabRunner({
 
       {error ? <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#b31f1f]">{error}</p> : null}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-[#e7e7e1] bg-[#f7f7f2]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap gap-2 border-t border-[#e7e7e1] bg-[#f7f7f2]/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:pb-3">
         <button type="button" onClick={check} disabled={busy !== null} className={btn.lime}>
           {busy === "check" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {result ? "Check again" : "Check my answers"}

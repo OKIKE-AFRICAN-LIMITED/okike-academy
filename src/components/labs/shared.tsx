@@ -82,7 +82,7 @@ export function Choices({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(opt)}
-            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e] ${
+            className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e] ${
               on
                 ? "border-[#0e0e0e] bg-[#0e0e0e] text-white"
                 : "border-[#e7e7e1] bg-[#fafaf7] text-[#0e0e0e] hover:border-[#0e0e0e]"
@@ -146,7 +146,7 @@ export function Select({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 h-10 w-full rounded-lg border border-[#d9d9d3] bg-white px-2.5 text-sm text-[#0e0e0e] outline-none focus:border-[#0e0e0e]"
+        className="mt-1 h-11 w-full min-w-0 rounded-lg border border-[#d9d9d3] bg-white px-2.5 text-sm text-[#0e0e0e] outline-none focus:border-[#0e0e0e]"
       >
         <option value="">Choose…</option>
         {options.map((o) => (

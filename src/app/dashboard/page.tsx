@@ -66,7 +66,7 @@ export default async function StudentDashboard() {
               </div>
               <div>
                 <ProgressBar dark value={(resume.completedLessons / Math.max(1, resume.lessonCount)) * 100} label={`${resume.title} progress`} />
-                <div className="mt-2 flex items-center justify-between text-xs font-semibold text-[#a6a69e]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[#a6a69e]">
                   <span>{resume.completedLessons} of {resume.lessonCount} lessons</span>
                   <span>Last watched {timeAgo(resume.lastActivityAt)}</span>
                 </div>
@@ -113,7 +113,7 @@ export default async function StudentDashboard() {
                   </div>
                   <Link
                     href={c.nextLesson ? `/courses/${c.courseId}?lesson=${c.nextLesson.id}` : `/courses/${c.courseId}`}
-                    className={done ? btn.soft : `${btn.lime}h-9 px-4 rounded-lg`}
+                    className={done ? btn.soft : btn.lime}
                   >
                     {done ? "Review" : "Resume"}
                   </Link>
