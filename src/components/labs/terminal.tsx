@@ -10,6 +10,11 @@ import { Field, Question, ResultNote, text, type LabViewProps } from "./shared";
 
 export type Run = (command: string, args: string[]) => string[] | "clear";
 
+/** Lines laid out in columns (tables, padded lists) keep their spacing and scroll sideways on narrow screens. */
+function isColumns(line: string): boolean {
+  return /\S {2,}\S/.test(line) || /={3,}/.test(line);
+}
+
 function Terminal({ prompt, welcome, run }: { prompt: string; welcome: string[]; run: Run }) {
   const [lines, setLines] = useState<string[]>(welcome);
   const [input, setInput] = useState("");
@@ -59,16 +64,21 @@ function Terminal({ prompt, welcome, run }: { prompt: string; welcome: string[];
 
   return (
     <div
-      className="h-[380px] overflow-y-auto rounded-xl bg-[#0e0e0e] p-4 font-mono text-[12.5px] leading-relaxed text-[#e7e7e1]"
-      onClick={() => inputRef.current?.focus()}
+      className="h-[min(380px,60dvh)] min-h-[260px] overflow-y-auto overscroll-contain rounded-xl bg-[#0e0e0e] p-3 font-mono text-[12px] leading-relaxed text-[#e7e7e1] sm:h-[380px] sm:p-4 sm:text-[12.5px]"
+      onClick={() => {
+        // Don't pull up the phone keyboard when someone is selecting text to copy.
+        if (!window.getSelection()?.toString()) inputRef.current?.focus();
+      }}
     >
-      {lines.map((l, i) => (
-        <pre key={i} className="whitespace-pre-wrap break-words">
-          {l || " "}
-        </pre>
-      ))}
-      <div className="flex">
-        <span className="whitespace-pre text-[#e3ee32]">{prompt}</span>
+      <div className="overflow-x-auto">
+        {lines.map((l, i) => (
+          <pre key={i} className={isColumns(l) ? "w-max min-w-full whitespace-pre" : "whitespace-pre-wrap break-words"}>
+            {l || " "}
+          </pre>
+        ))}
+      </div>
+      <div className="flex flex-wrap">
+        <span className="whitespace-pre-wrap break-all text-[#e3ee32]">{prompt}</span>
         <input
           ref={inputRef}
           value={input}
@@ -79,7 +89,8 @@ function Terminal({ prompt, welcome, run }: { prompt: string; welcome: string[];
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent text-[#e7e7e1] outline-none"
+          enterKeyHint="send"
+          className="min-w-[12ch] flex-1 bg-transparent text-[#e7e7e1] outline-none"
         />
       </div>
       <div ref={endRef} />

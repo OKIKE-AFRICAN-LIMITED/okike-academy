@@ -135,6 +135,21 @@ export function CoursePlayer({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
 
+  // Phones and tablets: the lesson list opens as a panel. Escape closes it, and the page behind stays still.
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    const small = window.matchMedia("(max-width: 1023px)").matches;
+    window.addEventListener("keydown", onKey);
+    if (small) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [sidebarOpen]);
+
   const [copiedCode, setCopiedCode] = useState(false);
   const [editableCode, setEditableCode] = useState<Record<string, string>>({});
   const [showLivePreview, setShowLivePreview] = useState(true);
@@ -450,14 +465,17 @@ export function CoursePlayer({
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="lg:hidden p-2 border border-[#e7e7e1] bg-[#ffffff] text-[#0e0e0e] rounded-lg"
-            aria-label="Toggle Course Roadmap"
+            className="lg:hidden shrink-0 inline-flex items-center justify-center gap-1.5 h-10 px-3 border border-[#e7e7e1] bg-[#ffffff] text-[#0e0e0e] text-sm font-semibold rounded-lg"
+            aria-label={sidebarOpen ? "Close the lesson list" : "Open the lesson list"}
+            aria-expanded={sidebarOpen}
+            aria-controls="course-roadmap"
           >
             {sidebarOpen ? (
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden />
             ) : (
-              <Menu className="w-4 h-4" />
+              <Menu className="w-4 h-4" aria-hidden />
             )}
+            <span className="hidden min-[400px]:inline">Lessons</span>
           </button>
           <div className="min-w-0">
             <h1 className="font-bold tracking-[-0.02em] text-[#0e0e0e] truncate text-base sm:text-lg">
@@ -484,13 +502,13 @@ export function CoursePlayer({
         {!studioMode ? (
           <Link
             href="/"
-            className="text-sm font-semibold h-9 px-3.5 rounded-lg border border-[#d9d9d3] hover:border-[#0e0e0e] bg-white text-[#0e0e0e] inline-flex items-center gap-1.5"
+            className="hidden sm:inline-flex text-sm font-semibold h-9 px-3.5 rounded-lg border border-[#d9d9d3] hover:border-[#0e0e0e] bg-white text-[#0e0e0e] items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden />
             All courses
           </Link>
         ) : (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {pendingVideosCount > 0 && (
             <button
               type="button"
@@ -519,14 +537,37 @@ export function CoursePlayer({
 
       {/* Main 2-Column Layout */}
       <div className="flex-1 flex relative max-w-[1560px] w-full mx-auto">
+        {/* Phones and tablets: tap outside the open lesson list to close it */}
+        {sidebarOpen && (
+          <button
+            type="button"
+            aria-label="Close the lesson list"
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden fixed inset-x-0 bottom-0 top-[var(--nav-h)] z-30 bg-[#0e0e0e]/30"
+          />
+        )}
         {/* Left Roadmap Sidebar */}
         <aside
           ref={sidebarRef}
+          id="course-roadmap"
           className={`${
-            sidebarOpen ? "fixed inset-y-16 left-0 z-30 block shadow-2xl" : "hidden"
-          } lg:sticky lg:top-16 lg:self-start lg:h-[calc(100vh-4rem)] lg:block w-80 shrink-0 bg-[#fafaf7] border-r border-[#e7e7e1] overflow-y-auto`}
+            sidebarOpen
+              ? "fixed left-0 top-[var(--nav-h)] bottom-0 z-40 block w-[min(20rem,85vw)] shadow-2xl pb-[env(safe-area-inset-bottom)]"
+              : "hidden"
+          } lg:sticky lg:top-[var(--nav-h)] lg:bottom-auto lg:z-auto lg:self-start lg:h-[calc(100dvh-var(--nav-h))] lg:block lg:w-80 lg:shadow-none lg:pb-0 shrink-0 bg-[#fafaf7] border-r border-[#e7e7e1] overflow-y-auto overscroll-contain`}
         >
           <div className="p-4">
+            <div className="lg:hidden flex items-center justify-between mb-3 -mt-1">
+              <span className="text-sm font-bold text-[#0e0e0e]">Lessons</span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close the lesson list"
+                className="w-10 h-10 -mr-2 inline-flex items-center justify-center rounded-lg hover:bg-[#f4f4ef]"
+              >
+                <X className="w-4 h-4" aria-hidden />
+              </button>
+            </div>
             <div className="flex items-center justify-between mb-2.5 px-1">
               <span className="text-[11px] font-bold text-[#595954]">
                 Course Roadmap
@@ -668,7 +709,7 @@ export function CoursePlayer({
         </aside>
 
         {/* Main Lesson Pane */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 bg-[#ffffff]">
+        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-8 bg-[#ffffff]">
           <div className="max-w-4xl mx-auto space-y-7">
             {/* Lesson Header */}
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -692,7 +733,7 @@ export function CoursePlayer({
                   type="button"
                   disabled={!prevLesson}
                   onClick={() => prevLesson && selectLesson(prevLesson.id)}
-                  className="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg text-sm font-semibold border border-[#d9d9d3] bg-white hover:border-[#0e0e0e] disabled:opacity-35 text-[#0e0e0e]"
+                  className="inline-flex items-center gap-1 h-10 px-3.5 rounded-lg text-sm font-semibold border border-[#d9d9d3] bg-white hover:border-[#0e0e0e] disabled:opacity-35 text-[#0e0e0e]"
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
                 </button>
@@ -700,7 +741,7 @@ export function CoursePlayer({
                   type="button"
                   disabled={!nextLesson}
                   onClick={() => nextLesson && selectLesson(nextLesson.id)}
-                  className="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg text-sm font-semibold bg-[#e3ee32] hover:bg-[#d8e324] disabled:bg-[#f7f7f2] disabled:text-[#80807a] text-[#0e0e0e]"
+                  className="inline-flex items-center gap-1 h-10 px-3.5 rounded-lg text-sm font-semibold bg-[#e3ee32] hover:bg-[#d8e324] disabled:bg-[#f7f7f2] disabled:text-[#80807a] text-[#0e0e0e]"
                 >
                   Next <ChevronRight className="w-4 h-4" />
                 </button>
@@ -999,8 +1040,18 @@ export function CoursePlayer({
                         </div>
                       </div>
                     ) : (
-                      <article className="lesson-prose [&_table]:w-full [&_table]:my-3 [&_table]:text-sm [&_table]:border [&_table]:border-[#e7e7e1] [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-lg [&_table]:overflow-hidden [&_th]:text-left [&_th]:font-semibold [&_th]:bg-[#fafaf7] [&_th]:text-[#595954] [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:border-b [&_th]:border-[#e7e7e1] [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:align-top [&_td]:border-b [&_td]:border-[#f0f0ea] [&_tr:last-child_td]:border-b-0 [&_td:first-child]:whitespace-nowrap [&_td:first-child]:w-px">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      <article className="lesson-prose [&_table]:w-full [&_table]:my-3 [&_table]:text-sm [&_table]:border [&_table]:border-[#e7e7e1] [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-lg [&_table]:overflow-hidden [&_th]:text-left [&_th]:font-semibold [&_th]:bg-[#fafaf7] [&_th]:text-[#595954] [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:border-b [&_th]:border-[#e7e7e1] [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:align-top [&_td]:border-b [&_td]:border-[#f0f0ea] [&_tr:last-child_td]:border-b-0 sm:[&_td:first-child]:whitespace-nowrap sm:[&_td:first-child]:w-px">
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            // Wide tables scroll inside their own box instead of pushing the page sideways.
+                            table: ({ children }) => (
+                              <div className="table-scroll">
+                                <table>{children}</table>
+                              </div>
+                            ),
+                          }}
+                        >
                           {activeLesson.contentMarkdown}
                         </ReactMarkdown>
                       </article>
@@ -1383,7 +1434,7 @@ export function CoursePlayer({
                     if (!activeLesson.completed) toggleCompleted(activeLesson);
                     selectLesson(nextLesson.id);
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#e7e7e1] text-[#0e0e0e] text-sm font-bold transition-colors rounded-lg"
+                  className="inline-flex max-w-full items-center gap-2 px-5 py-3 bg-[#e3ee32] hover:bg-[#d8e324] border border-[#e7e7e1] text-[#0e0e0e] text-left text-sm font-bold transition-colors rounded-lg"
                 >
                   Next: {nextLesson.title} <ArrowUpRight className="w-4 h-4" />
                 </button>

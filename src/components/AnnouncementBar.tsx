@@ -33,7 +33,7 @@ export function AnnouncementBar({ items }: { items: Pick<Announcement, "id" | "t
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-bold text-sm">{a.title}</p>
-            <p className="text-sm text-[#595954] whitespace-pre-line">{a.body}</p>
+            <p className="text-sm text-[#595954] whitespace-pre-line break-words">{a.body}</p>
             {a.linkUrl && (
               <a href={a.linkUrl} className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold hover:underline underline-offset-4">
                 {a.linkLabel || "Learn more"} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
@@ -44,7 +44,7 @@ export function AnnouncementBar({ items }: { items: Pick<Announcement, "id" | "t
             type="button"
             onClick={() => dismiss(a.id)}
             aria-label={`Dismiss ${a.title}`}
-            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[#7a7a73] hover:bg-[#f2f2ec] hover:text-[#0e0e0e] shrink-0"
+            className="w-10 h-10 -mr-2 -mt-1 inline-flex items-center justify-center rounded-lg text-[#7a7a73] hover:bg-[#f2f2ec] hover:text-[#0e0e0e] shrink-0"
           >
             <X className="w-4 h-4" aria-hidden />
           </button>

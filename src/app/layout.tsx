@@ -49,7 +49,7 @@ export default async function RootLayout({
       className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#ffffff] text-[#0e0e0e]">
-        <Suspense fallback={<div className="h-[72px] border-b border-[#ecece6]" />}>
+        <Suspense fallback={<div className="h-[var(--nav-h)] border-b border-[#ecece6]" />}>
           <Navbar
             user={
               user

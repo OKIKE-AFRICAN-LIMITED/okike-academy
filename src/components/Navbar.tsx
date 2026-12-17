@@ -50,7 +50,7 @@ function UserMenu({ user }: { user: NavUser }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex items-center gap-1.5 h-9 pl-1 pr-2 rounded-lg hover:bg-[#f2f2ec] transition-colors"
+        className="inline-flex items-center gap-1.5 h-10 pl-1 pr-2 rounded-lg hover:bg-[#f2f2ec] transition-colors"
       >
         <span
           className="w-7 h-7 rounded-full bg-[#0e0e0e] text-[#e3ee32] font-bold text-xs flex items-center justify-center"
@@ -67,7 +67,7 @@ function UserMenu({ user }: { user: NavUser }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-64 rounded-xl bg-white border border-[#e7e7e1] shadow-[0_12px_32px_rgba(14,14,14,0.12)] py-1.5 z-50"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-white border border-[#e7e7e1] shadow-[0_12px_32px_rgba(14,14,14,0.12)] py-1.5 z-50"
         >
           <div className="px-4 pt-2.5 pb-3 mb-1 border-b border-[#f0f0ea]">
             <div className="font-bold text-sm truncate">{user.name}</div>
@@ -142,11 +142,11 @@ export function Navbar({ user }: { user: NavUser | null }) {
   ].filter((l) => l.show);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#e7e7e1]">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#e7e7e1] pt-[env(safe-area-inset-top)]">
       <div
         className={`${
           isDashboard ? "max-w-none lg:pl-6 lg:pr-8" : "max-w-[1200px] lg:px-8"
-        } mx-auto px-5 h-16 flex items-center gap-8`}
+        } mx-auto px-4 sm:px-5 h-16 flex items-center gap-4 sm:gap-8`}
       >
         <Link
           href="/"
@@ -157,8 +157,8 @@ export function Navbar({ user }: { user: NavUser | null }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/okike-logo.png" alt="" className="w-full h-full object-contain" />
           </span>
-          <span className="text-[15px] font-bold tracking-[-0.02em]">
-            Okike <span className="font-medium text-[#595954]">Academy</span>
+          <span className="text-[15px] font-bold tracking-[-0.02em] whitespace-nowrap">
+            Okike <span className="hidden min-[400px]:inline font-medium text-[#595954]">Academy</span>
           </span>
         </Link>
 
@@ -181,7 +181,7 @@ export function Navbar({ user }: { user: NavUser | null }) {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <SearchBox />
           {user ? (
             <UserMenu user={user} />
@@ -189,13 +189,13 @@ export function Navbar({ user }: { user: NavUser | null }) {
             <>
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="inline-flex items-center h-9 px-3 rounded-lg text-sm font-medium hover:bg-[#f2f2ec]"
+                className="inline-flex items-center h-10 px-2.5 sm:px-3 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-[#f2f2ec]"
               >
                 Log in
               </Link>
               <Link
                 href={`/signup?next=${encodeURIComponent(pathname)}`}
-                className="inline-flex items-center h-9 px-4 rounded-lg bg-[#0e0e0e] hover:bg-[#2b2b28] text-white text-sm font-semibold"
+                className="inline-flex items-center h-10 px-3 sm:px-4 rounded-lg bg-[#0e0e0e] hover:bg-[#2b2b28] text-white text-sm font-semibold whitespace-nowrap"
               >
                 Join for free
               </Link>

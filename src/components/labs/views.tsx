@@ -80,7 +80,7 @@ export function HashView({ data, answers, setAnswer, results }: LabViewProps<Has
       <h2 className="mt-4 text-lg font-semibold text-[#0e0e0e]">Part 2: Break a hash</h2>
       <Question title="Change exactly one character of this message, then press Hash.">
         <p className="text-[13px] text-[#595954]">Original message</p>
-        <p className="mt-1 rounded-lg bg-[#f4f4ef] px-3 py-2 text-sm">{data.message}</p>
+        <p className="mt-1 break-words rounded-lg bg-[#f4f4ef] px-3 py-2 text-sm">{data.message}</p>
         <p className="mt-3 text-[13px] text-[#595954]">Its SHA-256 hash</p>
         <p className="mt-1 break-all rounded-lg bg-[#f4f4ef] px-3 py-2 font-mono text-xs">{data.messageHash}</p>
         <label className="mt-4 block text-[13px] text-[#595954]" htmlFor="changed-text">
@@ -101,7 +101,7 @@ export function HashView({ data, answers, setAnswer, results }: LabViewProps<Has
           type="button"
           onClick={runHash}
           disabled={hashing}
-          className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e7e7e1] bg-white px-3.5 text-[13px] font-semibold hover:border-[#0e0e0e] disabled:opacity-60"
+          className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-lg border border-[#e7e7e1] bg-white px-4 text-[13px] font-semibold sm:h-9 sm:px-3.5 hover:border-[#0e0e0e] disabled:opacity-60"
         >
           <Hash className="h-4 w-4" aria-hidden /> Hash
         </button>
@@ -148,7 +148,7 @@ export function RiskView({ data, answers, setAnswer, results }: LabViewProps<Ris
         const set = (k: string, v: string) => setAnswer(r.id, { ...a, [k]: v });
         return (
           <Question key={r.id} title={`${i + 1}. ${r.text}`}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Select label="Likelihood (1 to 5)" value={text(a.likelihood)} options={SCORES} onChange={(v) => set("likelihood", v)} />
               <Select label="Impact (1 to 5)" value={text(a.impact)} options={SCORES} onChange={(v) => set("impact", v)} />
             </div>
@@ -163,8 +163,8 @@ export function RiskView({ data, answers, setAnswer, results }: LabViewProps<Ris
           <ol className="mt-2 grid gap-1 text-sm">
             {scored.map((r) => (
               <li key={r.id} className="flex justify-between gap-3">
-                <span className="text-[#595954]">{r.text}</span>
-                <span className="font-mono font-semibold">{r.score}</span>
+                <span className="min-w-0 text-[#595954]">{r.text}</span>
+                <span className="shrink-0 font-mono font-semibold">{r.score}</span>
               </li>
             ))}
           </ol>
@@ -244,22 +244,22 @@ export function InboxView({ data, answers, setAnswer, results }: LabViewProps<{ 
               type="button"
               onClick={() => setOpen(isOpen ? null : e.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left"
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{e.fromName}</span>
                 <span className="block truncate text-[13px] text-[#595954]">{e.subject}</span>
               </span>
               {verdict ? (
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${verdict === "phishing" ? "bg-[#fff5f5] text-[#b31f1f]" : "bg-[#f4f8d6] text-[#3d4207]"}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${verdict === "phishing" ? "bg-[#fff5f5] text-[#b31f1f]" : "bg-[#f4f8d6] text-[#3d4207]"}`}>
                   {verdict === "phishing" ? "Phishing" : "Safe"}
                 </span>
               ) : null}
-              <span className="text-xs text-[#80807a]">{e.time}</span>
+              <span className="hidden shrink-0 whitespace-nowrap text-xs text-[#80807a] min-[400px]:inline">{e.time}</span>
             </button>
             {isOpen ? (
               <div className="border-t border-[#e7e7e1] px-4 py-4">
-                <p className="text-[13px] text-[#595954]">
+                <p className="break-all text-[13px] text-[#595954]">
                   From: <span className="font-medium text-[#0e0e0e]">{e.fromName}</span> &lt;
                   <span className="font-mono">{e.fromAddress}</span>&gt;
                 </p>
@@ -275,9 +275,9 @@ export function InboxView({ data, answers, setAnswer, results }: LabViewProps<{ 
                       <button
                         type="button"
                         onClick={() => setRevealed((r) => ({ ...r, [key]: true }))}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1d4ed8] underline"
+                        className="inline-flex min-h-10 items-start gap-1.5 py-2 text-left text-sm font-semibold text-[#1d4ed8] underline"
                       >
-                        <Link2 className="h-4 w-4" aria-hidden /> {l.text}
+                        <Link2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <span className="break-words">{l.text}</span>
                       </button>
                       {revealed[key] ? (
                         <p className="mt-1 break-all rounded-lg bg-[#f4f4ef] px-3 py-1.5 font-mono text-xs">Goes to: {l.href}</p>
@@ -349,13 +349,13 @@ export function LayersView({ data, answers, setAnswer, results }: LabViewProps<L
               type="button"
               onClick={() => setExpanded((x) => ({ ...x, [h.id]: !x[h.id] }))}
               aria-expanded={!!expanded[h.id]}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#fafaf7]"
+              className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#fafaf7]"
             >
               {expanded[h.id] ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
               {h.title}
             </button>
             {expanded[h.id] ? (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 bg-[#fafaf7] px-9 py-2">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 bg-[#fafaf7] px-4 py-2 sm:gap-x-4 sm:px-9">
                 {h.fields.map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="text-[#595954]">{k}:</dt>
@@ -394,7 +394,7 @@ export function SubnetView({ data, answers, setAnswer, results }: LabViewProps<S
     <div className="grid gap-4">
       <div className="rounded-xl bg-[#0e0e0e] p-5 text-white">
         <p className="text-[13px] text-white/70">Work out the subnet for</p>
-        <p className="mt-1 font-mono text-2xl font-semibold text-[#e3ee32]">
+        <p className="mt-1 break-all font-mono text-xl font-semibold text-[#e3ee32] sm:text-2xl">
           {data.ip}/{data.prefix}
         </p>
       </div>

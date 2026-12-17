@@ -13,7 +13,7 @@ export function AuthShell({
 }) {
   return (
     <main className="flex-1 bg-white text-[#0e0e0e]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 grid lg:grid-cols-2 gap-5 min-h-[calc(100vh-72px)]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 grid lg:grid-cols-2 gap-5 min-h-[calc(100dvh-var(--nav-h))]">
         <section className="hidden lg:flex relative overflow-hidden rounded-2xl bg-[#0e0e0e] text-white p-10 flex-col justify-between">
           <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-[#e3ee32]" /> Okike Academy

@@ -19,7 +19,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const wrap = "max-w-[1200px] mx-auto px-5 lg:px-8";
+const wrap = "max-w-[1200px] mx-auto px-4 sm:px-5 lg:px-8";
 
 export default async function HomePage({
   searchParams,
@@ -59,7 +59,7 @@ export default async function HomePage({
             <AnnouncementBar items={notices} />
           </div>
         )}
-        <div className={`${wrap} py-14 lg:py-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 items-center`}>
+        <div className={`${wrap} py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-12 items-center`}>
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e7e1] bg-white pl-1.5 pr-3 py-1 text-xs font-medium text-[#595954]">
               <span className="rounded-full bg-[#e3ee32] text-[#0e0e0e] px-2 py-0.5 font-semibold">New</span>
@@ -150,7 +150,7 @@ export default async function HomePage({
               View all <ChevronRight className="w-4 h-4" aria-hidden />
             </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {inProgress.slice(0, 3).map((c) => {
               const pct = Math.round((c.completedLessons / Math.max(1, c.lessonCount)) * 100);
               const thumb = videoPosterUrl(c.coverVideoUrl, { width: 320, height: 180 });
@@ -243,7 +243,7 @@ export default async function HomePage({
       {/* Curriculum preview */}
       {featured && featured.modules.length > 0 && !q && (
         <section className="border-t border-[#e7e7e1] bg-[#fafaf7]">
-          <div className={`${wrap} py-16 grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-14`}>
+          <div className={`${wrap} py-16 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-10 lg:gap-14`}>
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Overline>Course syllabus</Overline>
               <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] leading-tight">{featured.title}</h2>
@@ -291,7 +291,7 @@ export default async function HomePage({
       {/* Why Okike Academy */}
       {!q && (
         <section className={`${wrap} py-16`}>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {[
               { icon: ListOrdered, t: "Clear structure", b: "Every course is split into numbered classes and short lessons, so you always know what's next." },
               { icon: Play, t: "Lessons that flow", b: "Each lesson plays into the next. Watch a whole class in one go, or a few minutes at a time." },
@@ -311,7 +311,7 @@ export default async function HomePage({
 
       {/* CTA + footer */}
       <section className={`${wrap} pb-16`}>
-        <div className="rounded-2xl bg-[#0e0e0e] text-white px-8 py-10 sm:px-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="rounded-2xl bg-[#0e0e0e] text-white px-6 py-8 sm:px-12 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em]">
               {user ? "Ready for your next lesson?" : "Start learning with Okike today."}
